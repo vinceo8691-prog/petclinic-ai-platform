@@ -1,0 +1,9 @@
+PetClinic AI Platform
+Copyright 2026 Vince Smith
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software derived from spring-petclinic-rest
+(https://github.com/spring-petclinic/spring-petclinic-rest), which is
+licensed under the Apache License, Version 2.0. Its license file is kept at
+spring-petclinic-rest/LICENSE.txt.

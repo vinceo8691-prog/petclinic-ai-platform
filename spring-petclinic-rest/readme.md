@@ -1,16 +1,12 @@
 # PetClinic AI Platform — REST API
 
-A personal portfolio project by Vince Smith. This repository currently contains the **backend REST API**: a Spring Boot service for managing a veterinary clinic's owners, pets, veterinarians, visits, and specialties, contract-first against an OpenAPI spec.
+A personal portfolio project by Vince Smith. This is the **backend REST API** module of the [PetClinic AI Platform monorepo](../README.md) (the UI and the AI agent are its sibling modules; the roadmap is in [docs/roadmap.md](../docs/roadmap.md)). Run the commands below from this directory (`spring-petclinic-rest`). The module is a Spring Boot service for managing a veterinary clinic's owners, pets, veterinarians, visits, and specialties, contract-first against an OpenAPI spec.
 
 It began as a fork of [Spring's official `spring-petclinic-rest` reference sample](https://github.com/spring-petclinic/spring-petclinic-rest) and has since been refactored toward a leaner, more opinionated architecture (single Spring Data JPA persistence implementation instead of three parallel jdbc/jpa/spring-data-jpa variants, a collapsed service layer, etc.) as a base to build on.
 
 ## Roadmap
 
-This is the first of three planned pieces of a larger platform:
-
-- [x] **Backend REST API** (this repository) — Spring Boot, Spring Data JPA, contract-first OpenAPI
-- [ ] **Front-end** — a client application consuming this API
-- [ ] **AI service** — an AI-powered service integrated alongside the core clinic API
+The backend is complete for the first release. The UI, the AI agent and the AWS deployment are planned as releases of the whole platform: see the [release roadmap](../docs/roadmap.md) and the [root README](../README.md) for what is built today.
 
 ## Tech Stack
 
@@ -278,8 +274,8 @@ File -> Import -> Maven -> Existing Maven project
 | Layer | Source |
 |--|--|
 | REST API controllers | [REST folder](src/main/java/org/springframework/samples/petclinic/rest) |
-| Service | [ClinicService.java](src/main/java/org/springframework/samples/petclinic/service/ClinicService.java) |
-| Repository (Spring Data JPA) | [springdatajpa folder](src/main/java/org/springframework/samples/petclinic/repository/springdatajpa) |
+| Service (one per aggregate) | [service folder](src/main/java/org/springframework/samples/petclinic/service) |
+| Repository (Spring Data JPA) | [repository folder](src/main/java/org/springframework/samples/petclinic/repository) |
 | Tests | [AbstractClinicServiceTests.java](src/test/java/org/springframework/samples/petclinic/service/clinicService/AbstractClinicServiceTests.java) |
 
 ## Publishing a Docker image

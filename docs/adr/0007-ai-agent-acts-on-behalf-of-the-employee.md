@@ -4,7 +4,9 @@ Date: 2026-10-10
 
 ## Status
 
-Accepted (2026-10-11). Amended in place on 2026-10-11; see [Amendments](#amendments).
+Accepted (2026-10-11). Amended in place on 2026-10-11 and 2026-10-26 (amendment 9), and amendment 9 was accepted by the
+owner on 2026-10-29; see [Amendments](#amendments). Still open: the three endpoint paths, confirmed when their
+`openapi.yml` entries are written at the start of Release 2.
 
 ## Amendments
 
@@ -57,6 +59,15 @@ implemented at the AI agent and security milestones, not now.
    (decision 1 item 3, decision 2, alternatives, security implications, assumptions). Before,
    the agent received the employee's token and exchanged it, which left it briefly holding a
    token that could write and made "write-incapable by construction" an overstatement.
+9. **Delegation by a backend-controlled grant, not a delegated JWT** (2026-10-26; owner chose Option 1b after the
+   identity spike; decision 1 items 1 to 4 and the issuer path, decision 2, decision 6, the summary of the rule,
+   production gate 1, the staged table, alternatives, consequences, security implications, assumptions, revisit-if).
+   Amazon Cognito has no RFC 8693 token exchange, so the `act` JWT cannot be obtained from it. The UI instead asks the
+   backend for a short-lived **delegation grant** with the employee's own token and gives the agent only an opaque
+   handle; the agent calls the API with its own machine token and that handle. The intent of amendments 1 and 8 is
+   unchanged (no employee credential reaches the agent, the UI performs the step, the backend enforces the cap); only
+   the mechanism changes. The spike's findings are in [docs/spikes/identity-spike.md](../spikes/identity-spike.md); its code and 69 tests are on
+   branch `feature/PC016_identity_spike`, tag `spike/identity-v1`.
 
 ## Context
 
@@ -100,79 +111,96 @@ do**. The employee's authorization is the authority; the agent's own restriction
 narrow it, never widen it.
 
 In short: **the agent can only read, and only what the requesting employee may read; it holds
-no standing credential that can read data.** It reads with a short-lived delegated token
+no standing credential that can read data.** It reads under a short-lived, revocable delegation grant
 bound to that employee (decision 1), its own credential carries no data authority
 (decision 2), it has no write or delete tool (decision 8), and the backend refuses any
-non-read request that carries the agent's `act` claim (decision 6).
+request from the agent that is not on a default-deny allowlist of read operations (decision 6). *(Amendment 9: this
+previously said a "delegated token" and the agent's `act` claim.)*
 
-### 1. Every data call carries the requesting employee's identity, as a delegated token
+### 1. Every data call carries the requesting employee's identity, as a delegation grant
 
 All requests the agent makes to `spring-petclinic-rest` for data, reads included, are made
-as the employee who asked. The backend's existing `@PreAuthorize` checks do the
-enforcement; the agent does not reimplement permission logic. A `VET_ADMIN` asking for owner
-data gets a 403 from the backend, and the agent relays it.
+as the employee who asked, under a delegation grant (amendment 9). The backend's existing `@PreAuthorize` checks do the
+enforcement, evaluated against the grant's employee roles; the agent does not reimplement permission logic. A `VET_ADMIN`
+asking for owner data gets a 403 from the backend, and the agent relays it. The agent calls only dedicated read-only
+endpoints on the allowlist (the first is the owner lookup, `GET /api/agent-tools/owner-lookup`, which returns the least
+that is needed), never the general CRUD endpoints.
 
 **The employee's password never reaches the agent.** Forwarding raw credentials (a Basic
 `Authorization` header) through the agent is not an accepted implementation, not even as an
 interim for the portfolio MVP. *(Amendment 1; this replaces the earlier interim of
 forwarding the header per request.)*
 
-**Required mechanism.** This is the design the implementation must meet; the login page and
-the token details get their own ADR,
-[ADR-0009](0009-login-and-authentication-mechanism.md) (a placeholder for now), planned after
-the UI screens.
+**Required mechanism.** This is the design the implementation must meet; the login and the employee token are decided in
+[ADR-0009](0009-login-and-authentication-mechanism.md). *(Amendment 9 rewrote items 1 to 4: the token exchange and the `act`
+JWT are replaced by a delegation grant.)*
 
-1. **Login and token issuance.** The employee authenticates once, over TLS, to a token
-   issuer, which returns a short-lived signed access token (a JWT) with the employee as
-   subject, an issuer, an audience (the PetClinic API), an expiry and the employee's roles.
-   The UI holds the token, never the password.
-2. **Verification by the backend.** `spring-petclinic-rest` becomes a resource server: on
-   every request it validates the signature, issuer, audience and expiry (with a key set that
-   supports rotation) and builds the authentication from the token. The existing
-   `@PreAuthorize` checks then run unchanged.
-3. **Delegation to the agent, by attenuation, performed by the UI.** *(Amendment 8.)* The
-   agent never receives the employee's own token, because that would hand it the employee's
-   full authority (writes included) for the token's lifetime and contradict decision 3.
-   Instead the **UI** exchanges the employee's token at the token issuer (token exchange in
-   the style of RFC 8693) for a **delegated token**: the same subject, an `act` claim naming
-   the registered agent as the actor, a narrowed scope (read operations only), the same
-   audience, and a lifetime of minutes. The UI sends only that delegated token to the agent
-   with each chat request, and the agent uses it for its tool calls. The issuer checks that
-   the employee token is valid, that the requested actor is a registered agent, and that the
-   requested scope is read-only; it will not mint a delegated token with more. The employee
-   token never leaves the UI, so at no point does the agent hold a token that could write.
-4. **Enforcement by the backend.** A request whose token carries `act` is capped: the
-   effective permission is the employee's roles ∩ the token's scope. This is a check
-   separate from the role hierarchy (decision 6; ADR-0006 is unchanged), for example a
-   filter or method-security rule that denies any non-read operation when `act` is present.
-   A request denied by this cap answers 403 with a code that tells the UI it was "not
-   permitted via the assistant", as defined in ADR-0008. The agent's tool allowlist
-   (decision 8) is the first line of defence; this is the line that holds if the agent is
-   compromised or prompt-injected.
+1. **Login and token issuance.** The employee authenticates once, over TLS, through Cognito's hosted login (authorization code
+   with PKCE). Cognito returns a short-lived signed access token (a JWT) with the employee as subject, the issuer, an expiry,
+   the app client id (`client_id`; Cognito access tokens carry no audience) and the employee's groups. The UI holds the token
+   in memory, never the password.
+2. **Verification by the backend.** `spring-petclinic-rest` becomes a resource server: on every request it validates the
+   signature, issuer, expiry, token use and client id against Cognito's published keys and builds the authentication from the
+   token. The existing `@PreAuthorize` checks then run unchanged.
+3. **Delegation to the agent, by a backend-controlled grant, performed by the UI.** The agent never receives the employee's own
+   token, because that would hand it the employee's full authority (writes included) for the token's lifetime and contradict
+   decision 3. Instead:
+   1. The **UI** calls `POST /api/agent-grants` with the employee's own token. Nothing in the request can influence the grant: its
+      subject and roles come from the verified token, its lifetime and operations from server configuration.
+   2. The backend stores a **grant**: the SHA-256 hash of a random 256-bit handle, the employee's subject, a snapshot of the
+      employee's roles, the registered agent's client id, read scope, the allowlist of operations, and an expiry of **at most 5
+      minutes** (default 2 minutes, adjustable). It returns the handle, once. The response holds no JWT.
+   3. The UI passes only the **handle** to the agent with each chat request.
+   4. The agent calls the API with its own machine token (`Authorization: Bearer`, who is calling) and the handle
+      (`X-Agent-Grant`, for whom and for what). The backend resolves the handle by its hash, checks expiry, revocation and that
+      the caller is the agent client the grant was issued to, and builds "employee X acting through agent Y".
+   5. The employee can revoke a grant at once; **logout and a role change revoke the employee's grants**; each employee may hold
+      only a small number of active grants (10 by default, adjustable, then 429).
+4. **Enforcement by the backend.** For an agent-origin request the effective permission is the employee's roles in the grant
+   **intersected** with the operations the grant allows (decision 6). This is a check separate from the role hierarchy
+   (ADR-0006 is unchanged), implemented as a filter after the bearer-token filter plus a default-deny authorization manager. A
+   request denied by it answers with the statuses in ADR-0008, including the code that tells the UI it was "not permitted via
+   the assistant". The agent's tool allowlist (decision 8) is the first line of defence; this is the line that holds if the agent
+   is compromised or prompt-injected.
 
-**An identity provider alone does not provide delegation.** OIDC, including Cognito, gives a
-verified employee identity and tokens. It does not define who is acting for whom, how the
-agent's authority is narrowed, or how the backend refuses a write that arrives through the
-agent. The `act` claim, the exchange, the scope and the backend enforcement above are ours
-to design and test whichever issuer is used.
+**Handling rules for the handle.** The handle is a bearer secret for its lifetime. It is never logged (the grant response masks it
+in `toString`, because Spring MVC logs response bodies at DEBUG, which the spike's log-leakage test caught), never placed in a
+prompt, and the `X-Agent-Grant` header is redacted in every log, trace and access log. Deployed profiles keep debug logging of
+`org.springframework.web` off. Only its hash is stored. The store must be shared and durable across API tasks (a database table
+created by a Flyway migration, expired rows cleaned up) and read from the primary; if the store fails, the request is refused
+with 503 and `Retry-After`, never allowed.
 
-**Issuer path.** First an issuer we run ourselves (the backend or a small token component),
-so the portfolio does not depend on AWS to be demonstrable; later Amazon Cognito for the
-employee login (OIDC). The backend validates tokens against the issuer's metadata and keys,
-so changing issuer changes configuration, not authorization code.
+**Why this is not "the agent asserts the employee".** A grant is not the agent saying who the user is (alternative rejected
+below). The identity comes from a backend record created by a call that carried the employee's verified token, and the grant is
+bound to the agent's own credential, so neither a compromised agent nor a stolen handle alone can name a different employee.
 
-**Local development.** With `petclinic.security.enable=false` there is no identity and the
-agent calls the API anonymously. The stage-1 role-by-tool tests run with security enabled.
+**An identity provider alone does not provide delegation.** OIDC, including Cognito, gives a verified employee identity and
+tokens. It does not define who is acting for whom, how the agent's authority is narrowed, or how the backend refuses a write that
+arrives through the agent. Cognito has **no RFC 8693 token exchange** (checked against its documentation on 2026-10-25 and
+confirmed in the spike), so the delegation is ours to design and test whichever issuer is used. The grant, the allowlist and the
+backend enforcement above are that design.
+
+**Issuer path.** *(Amendment 9; this replaces "first an issuer we run ourselves, later Amazon Cognito".)* Amazon Cognito for the
+employee login from the first deployed release (ADR-0009). We run no issuer and hold no signing key. The backend validates tokens
+against Cognito's metadata and keys.
+
+**Local development.** In the explicit `local` profile security is off, there is no identity and no grant is needed
+(ADR-0009 inverts the default so that no deployed profile can run this way). The stage-1 role-by-tool tests run with security
+enabled, using test-signed employee tokens and grants inserted directly.
 
 ### 2. The agent's own credential carries no data authority
 
-The agent holds no standing credential that can read data, and it needs none to obtain
-tokens: the UI obtains a short-lived delegated token and passes it to the agent with each
-request (decision 1), so what the agent reads with is borrowed per request, not owned. Its
-only secret is the LLM API key. If
-the agent ever needs an identity of its own for some other purpose, that identity holds no
-role that passes any `@PreAuthorize` check. It is **not** placed in the role hierarchy and
-**ADR-0006 is unchanged**. No new authority role is introduced for the agent.
+The agent holds a **machine credential that carries no authority** *(amendment 9; previously "holds no standing credential")*:
+a separate Cognito app client (confidential, client-credentials grant only, one scope that names the agent and no PetClinic data,
+no login flows). Its token has no user claims and no groups, and the API turns it into a principal with **zero authorities**, so
+on its own it receives 403 on every endpoint, the lookup included. What the agent reads with is borrowed per request: the
+delegation grant created by the employee through the UI (decision 1). Neither secret is enough alone: the machine token
+without a handle is refused, and the handle without the machine token is refused.
+
+Its secrets are the client secret (in Secrets Manager; the agent caches the machine token until it nears expiry, since Cognito
+bills each token request) and, for a provider that needs one, the LLM API key (with Amazon Bedrock the agent calls the
+model with its task role and holds no model key, ADR-0010). The machine identity is **not** placed in the role hierarchy and **ADR-0006 is
+unchanged**. No new authority role is introduced for the agent.
 
 ### 3. The agent never writes
 
@@ -182,7 +210,7 @@ a **proposal** under the closed contract in decision 4. The UI:
 1. fetches the current record fresh from the API,
 2. renders the exact before and after to the employee,
 3. on Confirm, itself calls the REST API with the employee's own token (not the agent's
-   delegated one) and exactly the payload that was displayed.
+   grant and machine token) and exactly the payload that was displayed.
 
 The backend authenticates, authorizes and validates that call like any other client write.
 The model's output is treated as untrusted input throughout (for example, the 10-digit
@@ -409,14 +437,27 @@ unrelated-field overwrite but not a same-field race, and adds API surface; a bod
 `ShallowEtagHeaderFilter` cannot gate a write because the ETag is computed after the handler
 has run.
 
-### 6. An agent-origin ceiling is a separate, restrictive mechanism
+### 6. The agent-origin ceiling is a default-deny allowlist, separate from the roles
 
-Calls that arrive via the agent may additionally be capped, for example "no `DELETE`, no
-non-`GET` at all". This cannot be expressed in the role hierarchy, which only adds authority
-(`hasRole` is satisfied by holding a role or one above it). It must be a separate check
-keyed on the request's origin (the acting-via-agent claim, or an agent scope), and it can
-only deny. With decision 3 in force it is defense in depth: an agent-origin write is denied
-even if the agent were somehow made to attempt one.
+Requests that arrive via the agent are capped by a separate, restrictive check. It cannot be expressed in the role hierarchy,
+which only adds authority (`hasRole` is satisfied by holding a role or one above it). It is keyed on the **principal type and
+the grant** and can only deny. *(Amendment 9; previously keyed on the `act` claim.)*
+
+- A request from the agent's machine identity **without a grant** is denied everywhere. **Status rule** *(resolves a
+  401-versus-403 ambiguity found in the independent review, 2026-10-29)*: a valid machine token with **no handle at all**
+  (the `X-Agent-Grant` header absent) is an authenticated caller with no authority, so **403** ("not permitted via the
+  assistant"). A **handle that is present but unusable** (empty, unknown, expired, revoked, repeated or issued to another
+  client) is **401**, one answer for every cause, which tells the agent and UI to obtain a new grant. An employee token
+  with a handle is 403. ADR-0008 decision 6 carries the same rows.
+- A request from the agent **with a valid grant** may perform only the operations listed in that grant. Today the list is one
+  entry, the owner lookup (`GET /api/agent-tools/owner-lookup`). Every other read, every write (POST, PUT, PATCH, DELETE), grant
+  creation and revocation are denied, **by default, not by a list of forbidden things**. Adding an operation to the allowlist is
+  a reviewed code change with its own tests.
+- An **employee** token never carries a grant, and an employee token presented together with a handle is refused (403).
+- The check also holds against malformed paths (`..`, `;`, `//`, encoded dots); those never reach data.
+
+With decision 3 in force this is defence in depth: an agent-origin write is denied even if the agent were somehow made to
+attempt one. Statuses are defined in ADR-0008.
 
 ### 7. Data sent to the model and state kept by the agent
 
@@ -424,6 +465,13 @@ even if the agent were somehow made to attempt one.
   prompt content goes to an external LLM provider.
 - Conversation memory, caches and retrieved results are scoped to the requesting user. No
   state is shared across employees.
+- **Clinic records are never embedded in a vector store or any other index the agent searches.** *(Amendment 9; stated
+  here because it follows from this rule.)* Owner, pet and visit records are read live through the REST API under the
+  employee's grant. Embedding them would (1) copy personal data into a second store, (2) bypass the backend's
+  per-employee authorization, because a search hit is not an authorized read, so an employee could retrieve text they
+  may not read, and (3) go stale on every edit. Retrieval-augmented generation is for **reference knowledge that is the
+  same for every employee** (procedures, vaccination schedules, care guides, staff how-tos). The vector store itself is a
+  later decision (ADR-0014).
 
 ### 8. No delete capability
 
@@ -432,9 +480,12 @@ proposal contract (decision 4) has no delete operation. A test asserts both.
 
 ### 9. Audit the AI-assisted operation (audit information, not verified evidence)
 
-The backend records, as a structured audit event, every owner write that carries an
-AI-assisted claim. Today the backend has no audit logging at all (only default Spring
-logging), so this is new.
+The backend records, as a structured audit event, **every owner write** (`POST`, `PUT`, `DELETE`), and marks
+each one server-side as carrying an AI-assisted claim or not *(decided by the owner, 2026-10-29)*. A write
+without the AI headers gets the same event with the `claimed*` fields absent, so writes made through the assistant
+can be compared against a baseline of all owner writes, and a claimed proposal the agent never issued, or an
+assistant proposal with no matching write, stands out. The scope is owners only; pets and visits join when the AI
+write path does. Today the backend has no audit logging at all (only default Spring logging), so this is new.
 
 **Two different things, kept apart.** *(Amendment 4.)*
 
@@ -458,6 +509,7 @@ log, or proof of consent.
 | `target` | `owner:123` | Backend, from the request path | Server-derived |
 | `outcome` | `SUCCESS`, or `FAILURE` with a category (`FORBIDDEN`, `NOT_FOUND`, `INVALID`, `ERROR`) | Backend, from the response status | Server-derived |
 | `timestamp` | ISO-8601 UTC | Backend clock | Server-derived |
+| `grantId` | The id of the delegation grant, on every agent-origin request and on grant creation, revocation and refusal (never the handle) *(amendment 9)* | Backend, from the grant record | Server-derived |
 | `claimedSource` | `AI_ASSISTED` | Request header sent by the UI | **Client-asserted** |
 | `claimedOperation` | `UPDATE_OWNER_TELEPHONE` (an operation name from the schema, decision 4) | Request header sent by the UI | **Client-asserted** |
 | `claimedProposalId` | UUID | Request header sent by the UI, issued by the agent | **Client-asserted** |
@@ -527,13 +579,42 @@ approval history or tamper-resistant.
 headers by default), but check this if CORS configuration is made global or restrictive; the
 headers must be sent only on the AI-confirmed write, not on ordinary Edit Owner requests.
 
+## Implementation checks from the independent review (2026-10-29)
+
+Three independent reviews approved the architecture of ADR-0007, ADR-0008 and ADR-0009. These are implementation and test
+requirements, not design changes, and they add no new mechanism.
+
+1. **Logout when revocation fails.** Logout never depends on revocation succeeding. The UI calls the revocation endpoint
+   with the employee's own token once, with a short timeout (⚠️ a few seconds), then always discards the in-memory token and
+   ends the Cognito session, whatever the outcome. If the call failed, the employee's grants stay valid until their own
+   expiry (at most 5 minutes, default 2), which is the accepted bound; the failure is logged with the grant id (never the
+   handle) so it is visible. There is no retry loop afterwards, because the token needed to retry has been discarded.
+   Tests: with the revocation call failing (network error, 5xx, timeout) logout still discards the token and ends the
+   session and does not hang; after a successful revocation the handle answers 401; after a failed one the grant stops
+   working at its expiry (a controlled clock); neither a handle nor a token appears in any log line.
+2. **Cognito group changes and grant revocation.** (!) Cognito has no synchronous hook that fires when an administrator
+   changes a group or disables a user (a pre token generation trigger runs only when tokens are issued); verify in
+   implementation. So revocation on a group change is **not automatic**, and the design does not pretend it is:
+   (a) the exposure is bounded by the grant's lifetime (at most 5 minutes) and by the employee token's (ADR-0009, 15
+   minutes); (b) the runbook step for removing a group or disabling an employee includes revoking that employee's grants,
+   by an operator-run revoke-by-subject (⚠️ its form, a small admin command or a database statement, is settled when the
+   grant store is built), followed by a check that no active grant remains; (c) automation (a CloudTrail management event
+   for the group change delivered through EventBridge to a revocation call) is possible, optional and not built unless the
+   owner asks (backlog B-088). Logout revocation is separate and is automatic (item 1).
+3. **The machine token cannot act as an employee.** In the real-HTTP security tests: the agent's machine token alone gets
+   403 on every employee endpoint (every method that carries `@PreAuthorize`) and on the grant creation endpoint; a token
+   whose `client_id` is the agent's client is refused by grant creation even if test code gives it group claims, because
+   creation accepts only tokens issued to the employee SPA client; the grant is bound to the agent client and refuses another
+   client's token; and no path turns a machine token into a principal with a role.
+4. **The 401-versus-403 rule for a machine token** is stated in decision 6 and in ADR-0008 decision 6, and each row is a test.
+
 ## Production-readiness gates
 
 The system is described as production-ready only when all of these hold. They are listed
 here so the portfolio demonstration cannot be mistaken for a production design.
 
 1. **Token-based authentication with delegation** (decision 1): no raw credentials through
-   the agent, backend verification, and the `act`-based cap.
+   the agent, backend verification, and the grant-based default-deny cap (amendment 9).
 2. **Optimistic concurrency** (decision 5): `@Version` and `ETag` / `If-Match` on every
    updatable resource.
 3. **Nothing relies on the stage-2 fallbacks**: the confirm-time comparison is removed.
@@ -545,7 +626,7 @@ here so the portfolio demonstration cannot be mistaken for a production design.
 
 | Stage | Scope | Done when |
 |---|---|---|
-| 1. Read-only agent | Authorized read tools only; every call made with a delegated read-only token (decision 1), which needs the login and token mechanism to exist first; no write tool | A role-by-tool test matrix passes: a `VET_ADMIN` is denied owner data via the agent, an `OWNER_ADMIN` is served, and no tool maps to a write endpoint. Test users cover `ROLE_ADMIN` alone and `ROLE_VET_ADMIN` alone, which the seed data does not |
+| 1. Read-only agent | Authorized read tools only; every call made under a delegation grant (decision 1), which needs the login and the grant store to exist first; no write tool | A role-by-tool test matrix passes: a `VET_ADMIN` is denied owner data via the agent, an `OWNER_ADMIN` is served, and no tool maps to a write endpoint. Test users cover `ROLE_ADMIN` alone and `ROLE_VET_ADMIN` alone, which the seed data does not |
 | 2. AI-proposed write | One operation from the closed contract: `UPDATE_OWNER_TELEPHONE`; UI shows the diff and executes it; a structured audit event is emitted for the write (decision 9) | The exact displayed payload is what is sent; unknown or malformed proposals are rejected at the agent and the UI, and the shared contract examples pass in the agent and UI suites (the backend's suite checks only that its operation names match the schema); a changed owner at confirm time blocks the write and re-renders the proposal; the backend rejects an invalid or unauthorized payload |
 | 3. Stronger guarantees (optional) | Server-side proposal and confirmation records, with proposal expiry and replay protection; needed for either of the two reasons below | Revisit only if one of the two triggers applies |
 | Gate (not a stage) | Optimistic concurrency on every updatable resource (decision 5) and token-based authentication (decision 1) | Both exist before the system is called production-ready |
@@ -593,13 +674,31 @@ second trigger appears, that is a requirement change, not an agent-execution cha
   (amendment 8): the agent would have to receive the employee's write-capable token to
   exchange it, so it would hold a token that could write, however briefly, and "the agent
   cannot write" would depend on its behaviour instead of on the design. The UI performs the
-  exchange so the agent only ever sees the attenuated token.
+  exchange so the agent only ever sees the attenuated token. *(Superseded in mechanism by amendment 9: the UI now
+  creates a grant instead of exchanging a token; the reasoning against the agent doing it still holds.)*
 - **Pass the employee's own access token straight through to the API.** Rejected: it is
   short-lived, but it carries the employee's full authority, writes included, so the agent
   would no longer be write-incapable by construction. The token must be attenuated first.
 - **Rely on OIDC or Cognito to solve delegation.** Rejected as insufficient (amendment 1): an
   identity provider authenticates the employee; it does not narrow the agent's authority or
   make the backend refuse writes that arrive through the agent.
+- **The agent asserts which employee it acts for** (its own Cognito machine token plus an employee id in a header; "Option 1a" in
+  the analysis). Rejected: the backend would trust the agent's claim, so a compromised or prompt-injected agent could name any
+  employee. This is the flaw a grant avoids, because the identity comes from a backend record created by an employee-authenticated
+  call and bound to the agent's own credential.
+- **A delegated JWT with an `act` claim, signed with a key we control** (an exchange inside the API signing with an AWS KMS
+  asymmetric key and publishing a JWKS; "Option 2a"). Rejected for now (amendment 9): it is the closest to this ADR's original text
+  and keeps standard JWT validation, but the API would trust two issuers and the key and its rotation become ours, for the same
+  ceiling. The spike found the grant meets every requirement with about 200 lines of security-critical code and no key, and a
+  grant can be revoked at once and be shorter than Cognito's 5 minute minimum, which a JWT cannot. Reopen if a second service must
+  validate the delegation (see revisit-if).
+- **A Cognito second app client with a pre token generation trigger adding `act`** ("Option 2b"). Not tested: it is bound by
+  Cognito's 5 minute minimum token life, cannot be revoked, and was not needed once the grant passed.
+- **A self-run identity provider with native RFC 8693 exchange** (Spring Authorization Server, Keycloak; "Option 3"). Rejected:
+  we would own keys, accounts, lockout and upgrades (ADR-0009); Keycloak's exchange was not confirmed to produce the `act` claim.
+- **The UI executes the agent's read calls with the employee's own token** ("Option 1c"). Rejected: it changes ADR-0002 and the
+  rule that the agent reaches PetClinic through REST, puts every tool call through the browser, cannot support server-side
+  pipelines such as Release 4's plan generation, and lets a user forge tool results.
 - **A read-only `ROLE_AI_ASSISTANT` in the hierarchy.** Rejected: it adds authority, so it
   cannot act as a ceiling, and with on-behalf-of calls the agent needs no authority of its
   own.
@@ -616,16 +715,28 @@ second trigger appears, that is a requirement change, not an agent-execution cha
 
 **Negative / trade-offs accepted:**
 
-- The platform needs a token issuer, key management and a token exchange before the agent
-  can make any call, so the login and token work is a prerequisite for the agent stages, not
-  something that can be deferred past them.
+- The platform needs Cognito login, a resource server and a grant store (a database table) before the agent can make any call,
+  so the login and grant work is a prerequisite for the agent stages, not something that can be deferred past them. There is
+  no signing key or second issuer of ours.
+- **Amendment 9 trade-offs.** We own roughly 200 lines of security-critical code (a filter, a default-deny authorization manager
+  and the grant service) instead of relying on a standard token exchange, so its attack tests (expired, revoked, missing,
+  mismatched, impersonation, permission limits, store outage, log leakage) are ported to production and run in CI, including over
+  real HTTP. Every agent call costs a grant lookup, so the store must be durable, shared and read from the primary, and its
+  failure refuses the request (503). The delegation is not a standard credential: only our API can honour it, so a second service
+  validating it would have to call the API or share the store.
+- **Residual risk: role snapshot.** The grant carries the employee's roles as of creation. A role removed afterwards remains
+  effective for the grant's lifetime (at most 5 minutes, default 2) unless the grant is revoked; the employee token it was created
+  from has the same lag (ADR-0009). Bounded by the read-only single-endpoint allowlist and the lifetime; reduced by revoking
+  grants on logout and on role change.
+- **Residual risk: a compromised agent** can replay a live handle for its lifetime, within the allowlist (one read endpoint) and
+  the per-employee cap; the machine secret is rotated on suspicion.
 - Moving the API from HTTP Basic to token validation touches every client, including the
   existing UI, the Postman collection and the CI smoke tests.
-- Until a delegated token exists there is no way to run the stage-1 agent against a secured
-  backend, so early agent development runs with security disabled (no identity).
-  [ADR-0009](0009-login-and-authentication-mechanism.md) is to specify a test-only way to
-  produce employee and delegated tokens, so the backend's cap and the stage-1 role-by-tool
-  matrix can be tested before the login flow and a real issuer exist.
+- Until a grant exists there is no way to run the stage-1 agent against a secured
+  backend, so early agent development runs in the `local` profile with security disabled (no identity).
+  [ADR-0009](0009-login-and-authentication-mechanism.md) specifies a test-only way to
+  produce employee tokens (locally signed, in test code only) and grants are inserted directly, so the backend's cap and the
+  stage-1 role-by-tool matrix can be tested before the login flow exists.
 - The contract lives in a shared directory and a change to it must update the agent and the
   UI, and the backend when an operation name changes, in the same pull request, which is a
   deliberate coupling.
@@ -643,33 +754,44 @@ second trigger appears, that is a requirement change, not an agent-execution cha
 
 - **Authentication:** employee passwords go only to the token issuer, over TLS; the agent
   and the API handle short-lived signed tokens. Tokens are never logged or placed in prompts.
-- **Delegation:** the agent receives only an attenuated token (`act` claim, read scope,
-  minutes of lifetime) from the UI, and the backend, not the agent, enforces the cap. The
-  token signing keys are held in Secrets Manager and are not readable by the agent.
+- **Delegation:** the agent receives only an opaque grant handle (read scope, at most 5 minutes, revocable) from the UI, never
+  the employee's token or identity, and the backend, not the agent, enforces the cap with a default-deny allowlist. There is no
+  signing key of ours. The agent's machine client secret is in Secrets Manager; on its own it carries no authority. The handle
+  is a bearer secret, hashed at rest, redacted in logs and never put in a prompt.
 - **Authorization:** enforced by the backend with the employee's roles; the agent's
   restrictions only narrow.
-- **Secrets:** employee credentials and the LLM API key never reach logs, prompts, images or
-  repository config. The LLM key lives in Secrets Manager.
+- **Secrets:** employee credentials and any LLM API key never reach logs, prompts, images or
+  repository config. A provider key would live in Secrets Manager; with Amazon Bedrock there is none (task role,
+  ADR-0010).
 - **Data exposure:** prompt content leaves the system for the LLM provider, hence decision 7.
 - **Prompt injection:** cannot escalate beyond the requesting employee's rights, and cannot
   cause a write because the agent has no write tool.
 
 ## Assumptions to confirm
 
-- ⚠️ The first issuer is one we run ourselves, with Cognito as the later employee login. To
-  my knowledge Cognito does not offer RFC 8693 token exchange natively, so minting the
-  delegated token would stay in our own component (or a Lambda) that validates the Cognito
-  token; this must be checked when Cognito is adopted.
-- Token lifetimes (employee token and delegated token), the claim names, and whether roles
-  travel in the token or are reloaded from the database per request are not decided; the
-  login and token ADR ([ADR-0009](0009-login-and-authentication-mechanism.md)) decides them.
-- How often the UI obtains a fresh delegated token (per chat request, or per session with a
-  short lifetime) and how it is passed to the agent is not decided; ADR-0009 decides it. The
-  agent must never receive the employee's own token or password.
+- Decided (2026-10-26): Cognito is the issuer from the first deployed release, and delegation is a grant, not a token exchange
+  (amendment 9). The employee token's lifetime and claims are ADR-0009's.
+- Accepted by the owner (2026-10-29) as **defaults, adjustable** (configuration values, changed without an amendment): lifetime
+  at most 5 minutes with a default of 2, at most 10 active grants per employee (then 429), the header name `X-Agent-Grant`
+  and the handle prefix `pcg_` (fixed before the first handle is generated, and redacted in logs under that name). Revisit the
+  lifetime and cap when the first agent request is tested end to end, and together with the per-message or per-conversation
+  question below.
+- ⚠️ The endpoint paths `POST /api/agent-grants`, `DELETE /api/agent-grants/{id}` and `GET /api/agent-tools/owner-lookup`
+  are proposals, confirmed when their `openapi.yml` entries are written at the start of Release 2 (they are costly to change
+  once the spec and the generated TypeScript types include them).
+- Decided by the owner (2026-10-29): the UI creates a grant **per conversation**, not per chat message, and creates a fresh one
+  when the current grant is near expiry (the lifetime stays short, so the exposure of a leaked handle is bounded by it). The
+  UI passes the handle and its expiry to the agent; the agent treats an expired or revoked handle as a normal event that ends
+  the turn (see Release 2), never retrying under another credential. The agent must never receive the employee's own token or
+  password.
+- Accepted by the owner (2026-10-29): roles are snapshotted into the grant at creation and not reloaded per call; see the
+  residual risk in the consequences. Reloading the employee's current groups on every agent call was considered and
+  rejected for now (a Cognito call per request, with its latency, cost, permissions and failure mode, to shorten a window
+  that is already at most 5 minutes and limited to one read endpoint). Revisit with real employees (ADR-0009).
 - Structured audit log lines are enough for the MVP (decision 9); a persistent audit table
-  and a tamper-resistant approval trail are deferred. Whether to audit all owner writes (a
-  baseline, marked server-side as carrying no AI claim) and not only AI-assisted ones is not
-  decided.
+  and a tamper-resistant approval trail are deferred. Decided (2026-10-29): all owner writes are
+  audited, with the AI claim recorded when present (decision 9); the audit stream is access-controlled, since it now
+  holds an employee identifier for every owner write.
 - The header names `X-AI-Operation` and `X-AI-Proposal-Id` are proposals.
 - The contract directory and its two files are decided (`contracts/ai-proposals/`,
   `proposal.schema.json` and `examples.json`); how the schema is organised once there is more
@@ -688,7 +810,11 @@ second trigger appears, that is a requirement change, not an agent-execution cha
   and rely on 412 (decision 5).
 - Anyone proposes to call the system production-ready, or to widen the AI write operations,
   before optimistic concurrency exists: that is excluded by the gate above.
-- Cognito (or another identity provider) replaces the first issuer: revalidate the delegated
-  token exchange (performed by the UI against the issuer) and the `act`-based cap, since
-  the provider authenticates the employee but does not provide delegation.
+- Cognito (or another identity provider) replaces the first issuer: revalidate the grant and the default-deny cap, since the
+  provider authenticates the employee but does not provide delegation.
+- **Cognito adds an RFC 8693 token exchange, or the platform adopts an identity provider that has one:** consider replacing the
+  grant with a delegated token (the endpoint shape, allowlist and attack tests carry over; only how the delegation is minted and
+  verified changes).
+- **A second service must validate the delegation, or the agent must make calls the grant cannot express** (for example a
+  per-conversation scope the store cannot enforce): reopen the signed-JWT alternative.
 - The login and token ADR changes the token claims or lifetimes: update decision 1 here.
