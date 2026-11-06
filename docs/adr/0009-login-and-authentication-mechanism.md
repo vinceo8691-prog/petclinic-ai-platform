@@ -27,7 +27,7 @@ this ADR decides the first, ADR-0007 the second.
 | ADR-0007 | The employee's password never reaches the agent; the backend verifies a signed token on every request; the agent acts only under a delegation (amendment 9) |
 | ADR-0008 | Not authenticated is 401, not permitted is 403, both as one `ProblemDetail` through one path |
 | ADR-0010 | Hosting on AWS (`us-east-1`), Amplify for the UI, ECS Express Mode for the API; an on-demand environment; no deployment before login exists |
-| ADR-0013 | Infrastructure as code with AWS CDK in TypeScript; Cognito is `identity-stack.ts`, a stateful stack kept when the compute is destroyed |
+| ADR-0016 | Infrastructure as code with Terraform (supersedes ADR-0013's CDK); Cognito lives in the `persistent/` root, kept when the compute is destroyed |
 | `CLAUDE.md`, UI docs | No credentials in `VITE_*` variables; tokens held in memory only; security implications called out in every change |
 
 ## Decision

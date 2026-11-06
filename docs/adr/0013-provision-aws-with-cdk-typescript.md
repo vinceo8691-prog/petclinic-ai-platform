@@ -8,7 +8,9 @@ Date: 2026-10-26
 
 ## Status
 
-Accepted by the owner on 2026-10-26: CDK rather than Terraform, TypeScript rather than Java, one AWS account for both
+**Superseded by [ADR-0016](0016-provision-aws-with-terraform.md) (2026-11-02): the owner chose Terraform, for its
+recognition and to learn it. The comparison below remains the reference for the trade-offs.** Originally accepted by the
+owner on 2026-10-26: CDK rather than Terraform, TypeScript rather than Java, one AWS account for both
 environments. The (!) items stay open until the ADR-0010 spike; if one fails, see "Revisit if".
 
 ## Context

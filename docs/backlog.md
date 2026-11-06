@@ -38,7 +38,7 @@ reviewed.
 | B-007 | Flyway migrations, replacing seed SQL that reruns on every start; one-time demonstration data | M | New dependency to justify in its PR; decision in ADR-0010 |
 | B-008 | PostgreSQL for local development and in the persistence tests (for example Testcontainers) | M | Only H2 and HSQLDB are tested today |
 | B-009 | AWS hosting selection: time-boxed spike, then accept ADR-0010 | M | App Runner is closed to new accounts; Amplify for this release; region us-east-1 (decided); see the ADR |
-| B-010 | Infrastructure as code for the first AWS environment: AWS CDK in TypeScript under `infrastructure/` | L | [ADR-0013](adr/0013-provision-aws-with-cdk-typescript.md) (accepted 2026-10-26), ADR-0010. Estimate in ADR-0013: 9.5 to 12.5 focused days, of which the Cognito stack is the identity work |
+| B-010 | Infrastructure as code for the first AWS environment: Terraform under `infrastructure/` (`bootstrap/`, `persistent/`, `compute/`), S3 state, CI plan and gated apply | L | [ADR-0016](adr/0016-provision-aws-with-terraform.md) (accepted 2026-11-02; supersedes ADR-0013), ADR-0010. Estimate in ADR-0016: 12 to 16 focused days including learning time, of which the Cognito configuration is the identity work. The owner writes `bootstrap/` |
 | B-011 | Tag-triggered deployment workflow using OIDC (no long-lived keys), image build, ECR, human approval | M | Replaces the inert `docker-build.yml` |
 | B-012 | Secure credentials and exposure: Secrets Manager, CORS restricted to the UI origin, HTTPS, no secrets in logs | M | Deployment security decision |
 | B-013 | Smoke tests against the deployed URL and an automated persistent-data restart test | M | The Release 1 acceptance test, automated |

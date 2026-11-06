@@ -38,8 +38,8 @@ this ADR is revisited.
 2. **Releases 4 and 5: the UI moves to Amazon S3 and CloudFront** (backlog B-080), a private bucket reached only through
    CloudFront with origin access control, HTTPS with an ACM certificate, a fallback to `index.html` for UI routes, and a
    response headers policy carrying the content security policy and other security headers that ADR-0009 requires. It is
-   deployed by the same tag-triggered, approved workflow, and defined in the CDK `ui-stack`
-   ([ADR-0013](0013-provision-aws-with-cdk-typescript.md)).
+   deployed by the same tag-triggered, approved workflow, and defined in Terraform
+   ([ADR-0016](0016-provision-aws-with-terraform.md)).
 3. **The API stays on ECS Express Mode** with its own HTTPS endpoint and custom domain ([B-087](../backlog.md)) for all
    planned releases. It is **not** moved to a hand-built ECS stack (backlog B-071 is not planned) and, by this ADR, not
    put behind CloudFront. Routing the API through CloudFront remains the separate decision B-081, taken at the start of
@@ -77,7 +77,7 @@ this ADR is revisited.
 - The migration is one reviewed change set (CORS, Cognito URLs, headers policy, cutover) with a defined rollback.
 
 **Negative / trade-offs accepted:**
-- The UI is deployed twice: once to Amplify, then to a new stack. The CDK `ui-stack` is rewritten at the move.
+- The UI is deployed twice: once to Amplify, then to a new configuration. The UI's Terraform resources are rewritten at the move.
 - The browser keeps calling the API cross-origin, so CORS stays (strictly allowlisted) and preflight requests keep
   adding a round trip.
 - API tasks stay in public subnets with a restrictive security group (ADR-0010 section 5), a weaker posture than private

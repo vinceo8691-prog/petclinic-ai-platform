@@ -140,8 +140,9 @@ Significant decisions are recorded as architecture decision records:
 | [0008](docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail | Proposed (amended) |
 | [0009](docs/adr/0009-login-and-authentication-mechanism.md) | Employee login with Amazon Cognito; fail closed | Accepted |
 | [0010](docs/adr/0010-aws-deployment-architecture.md) | AWS hosting for Release 1 (Amplify Hosting, ECS Express Mode, RDS) | Proposed |
-| [0013](docs/adr/0013-provision-aws-with-cdk-typescript.md) | Provision AWS with AWS CDK in TypeScript | Accepted |
+| [0013](docs/adr/0013-provision-aws-with-cdk-typescript.md) | Provision AWS with AWS CDK in TypeScript | Superseded by 0016 |
 | [0015](docs/adr/0015-host-the-ui-on-amplify-then-cloudfront-and-s3.md) | The UI on Amplify first, then CloudFront and S3 | Proposed |
+| [0016](docs/adr/0016-provision-aws-with-terraform.md) | Provision AWS with Terraform | Accepted |
 
 ## Tech stack
 

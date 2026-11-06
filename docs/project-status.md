@@ -65,7 +65,8 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   after Releases 1 to 3 (B-081); Release 2 has one owner lookup tool with conditions (B-019); region `us-east-1`, the delegation grant added to
   Release 2, the agent service is `petclinic-ai-agent`. Since then (2026-10-26 to 2026-10-29): Release 1 starts
   2026-11-02 and the plan is 19 weeks; the environment runs on demand with a 50 USD monthly ceiling; Apache 2.0
-  license; AWS CDK in TypeScript ([ADR-0013](adr/0013-provision-aws-with-cdk-typescript.md)); the UI-hosting move in
+  license; Terraform for infrastructure as code ([ADR-0016](adr/0016-provision-aws-with-terraform.md), accepted 2026-11-02, replacing
+  the earlier CDK choice in ADR-0013); the UI-hosting move in
   [ADR-0015](adr/0015-host-the-ui-on-amplify-then-cloudfront-and-s3.md); the RAG corpus definition in
   [knowledge/README.md](knowledge/README.md); and **ADR-0009 (Cognito login) and ADR-0007 amendment 9 (delegation
   by grant) accepted 2026-10-29**. The agent's first operation stays `UPDATE_OWNER_TELEPHONE` (ADR-0007,

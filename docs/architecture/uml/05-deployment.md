@@ -2,7 +2,8 @@
 
 How the system is meant to run for Releases 1 to 3, as proposed in
 [ADR-0010](../../adr/0010-aws-deployment-architecture.md) (stack A; Proposed until its spike) and
-[ADR-0013](../../adr/0013-provision-aws-with-cdk-typescript.md) (infrastructure as code with the AWS CDK).
+[ADR-0016](../../adr/0016-provision-aws-with-terraform.md) (infrastructure as code with Terraform, in `bootstrap/`,
+`persistent/` and `compute/` roots).
 **Nothing here exists yet**: there is no infrastructure code and the applications run only locally
 (`./mvnw spring-boot:run`, `npm run dev`). The environment is created and destroyed on demand. From Release 4
 the UI moves to CloudFront and S3 and the API stays where it is

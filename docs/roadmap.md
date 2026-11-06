@@ -23,7 +23,7 @@ How it fits with the other planning documents:
 - **Portfolio focus: AI solutions architecture** (owner, 2026-10-26). The project is meant to show sound AI system
   design: security and identity propagation, bounded agents, evaluation, cost awareness, and decisions recorded with
   their alternatives. AWS breadth comes from cheap, high-signal services (Bedrock, Cognito, Secrets Manager,
-  CloudWatch, CDK, CloudFront and S3) rather than expensive infrastructure. A hand-built private-subnet ECS stack
+  CloudWatch, Terraform, CloudFront and S3) rather than expensive infrastructure. A hand-built private-subnet ECS stack
   (B-071) is therefore not planned; the cost ceiling is 50 USD a month with the environment run on demand
   ([ADR-0010](adr/0010-aws-deployment-architecture.md), section 11).
 - **One platform version.** A single tag covers the REST API, the UI and the agent together
@@ -90,12 +90,16 @@ That removes 4 of the 95 working days in 19 weeks: Release 1 has 33 working days
 13 (3 weeks, minus 2), and Releases 3 to 5 have 15 each.
 
 **Release 1 was extended from five weeks to seven (owner, 2026-10-26).** The remaining Release 1 work was
-estimated at about 26.5 to 38.5 focused days (identity 9.5 to 13.5, infrastructure as code without the Cognito stack
-8 to 10.5, hosting spike 2 to 3, Flyway and PostgreSQL 2 to 3, Add and Edit pet 2 to 3, deployment workflow and
+estimated at about 26.5 to 38.5 focused days (identity 9.5 to 13.5, infrastructure as code without the Cognito
+configuration 8 to 10.5 as estimated with CDK, hosting spike 2 to 3, Flyway and PostgreSQL 2 to 3, Add and Edit pet 2 to 3, deployment workflow and
 smoke tests 1 to 2, CORS 0.5, backup and restore 0.5 to 1, README, demo and tag 1 to 2), against 23 working days in
 five weeks. Two more weeks give 33 working days, enough for the middle of that range if a working day is one focused
 day. Everything after Release 1 moved two weeks, so the full plan is 19 weeks and ends on 14 March 2027. ⚠️ The
-non-identity estimates are rough and the top of the range would need about one more week. The owner's rule is that
+non-identity estimates are rough and the top of the range would need about one more week. **Revised 2026-11-02
+(Terraform, [ADR-0016](adr/0016-provision-aws-with-terraform.md)):** ⚠️ infrastructure as code without the Cognito
+configuration becomes about 10.5 to 14 days with learning time, so Release 1 is about 29 to 42 focused days. The middle
+of that range (about 35) is a little over the 33 working days available, so a small slip into Release 2 is possible; the
+week 3 checkpoint decides, and the dates may move for this justified reason (owner, 2026-10-31). The owner's rule is that
 weeks and deliverables can move in either direction: if Release 1 finishes early, the later releases move earlier.
 Checkpoint: re-estimate at the end of week 3 with real progress.
 
@@ -572,7 +576,8 @@ Numbers are assigned when each record is written, in order; the numbers shown ar
 | 0011 | Agent architecture: Spring AI, one bounded agent, tools, bounds, memory, proposal mechanism, guardrails strategy | Release 2 coding | To write |
 | 0012 | Model provider: Bedrock, model choice, region, throttling, conformance suite (⚠️ may be a section of 0011) | Release 2 coding | To write |
 | [0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment B, and an orchestration ADR | A follow-up plan write path and a fixed multi-step pipeline | Release 4 coding | To write |
-| [0013](adr/0013-provision-aws-with-cdk-typescript.md) | Infrastructure as code: AWS CDK in TypeScript, `infrastructure/` layout, environments, IAM and secrets, deploy, rollback and cleanup | Release 1 infrastructure work (B-010), with ADR-0010 | Accepted 2026-10-26; (!) items settled in the ADR-0010 spike |
+| [0013](adr/0013-provision-aws-with-cdk-typescript.md) | Infrastructure as code with AWS CDK in TypeScript (the CDK-versus-Terraform comparison) | Release 1 infrastructure work (B-010), with ADR-0010 | Accepted 2026-10-26; **superseded by ADR-0016 on 2026-11-02** |
+| [0016](adr/0016-provision-aws-with-terraform.md) | Infrastructure as code: Terraform in three roots by lifecycle (`bootstrap/`, `persistent/`, `compute/`), S3 state, read-only plan role, private plan-to-apply for a public repository, teardown checks | Release 1 infrastructure work (B-010), with ADR-0010 | Accepted 2026-11-02 (decided 2026-10-31); (!) items settled in the ADR-0010 spike |
 | [0015](adr/0015-host-the-ui-on-amplify-then-cloudfront-and-s3.md) | UI on Amplify first, then CloudFront and S3; the API stays on ECS Express Mode (B-080) | Accepted at the start of Release 4, when the move is scheduled | Proposed (drafted 2026-10-26); depends on the ADR-0010 spike |
 | 0014 | Vector store and RAG: isolation, load, cost, embedding model, ingestion and retrieval (the corpus itself is defined in [docs/knowledge/README.md](knowledge/README.md)) | Release 5 coding (after B-045) | To write (was numbered 0013 until 2026-10-26) |
 
@@ -676,7 +681,7 @@ recorded. (!) marks a fact to re-verify when the ADR is written, because version
 | Decision | Needed by | Where it is tracked |
 |---|---|---|
 | ~~Start date of week 1~~ **decided: 2 November 2026**. Holiday days off **decided** (26, 27 Nov, 25 Dec, 1 Jan). Release 1 weeks **include** work already done and in progress (decided) | decided 2026-10-26 | this document |
-| Hosting spike results (decided: monthly cost ceiling 50 USD, region `us-east-1`, infrastructure as code is CDK in TypeScript ([ADR-0013](adr/0013-provision-aws-with-cdk-typescript.md)), the environment runs **on demand**, destroyed between uses) | week 1 to 2 (a time-boxed spike) | [ADR-0010](adr/0010-aws-deployment-architecture.md) |
+| Hosting spike results (decided: monthly cost ceiling 50 USD, region `us-east-1`, infrastructure as code is Terraform ([ADR-0016](adr/0016-provision-aws-with-terraform.md), replacing the CDK choice of ADR-0013), the environment runs **on demand**, destroyed between uses) | week 1 to 2 (a time-boxed spike) | [ADR-0010](adr/0010-aws-deployment-architecture.md) |
 | ~~Owner review and acceptance of ADR-0009 and ADR-0007 amendment 9~~ **accepted 2026-10-29** (15 minute token, no refresh token, inverted security default and MFA deferred confirmed). ADR-0008 stays Proposed until its status codes and the two unmeasured 401 body assumptions are addressed at implementation | ADR-0008: Release 1, when the 401/403 handlers are built | [ADR-0009](adr/0009-login-and-authentication-mechanism.md) |
 | Agent framework and architecture ADR | start of Release 2 | to be written |
 | ~~Release 5 tag~~ **rule decided 2026-10-26:** `v1.0.0` only if the four ADR-0007 production gates are met at the end of Release 5, otherwise `v0.5.0` | decided; applied at the end of Release 5 | [releasing.md](releasing.md) |

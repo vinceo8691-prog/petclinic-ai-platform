@@ -100,8 +100,8 @@ and S3 as the end state and notes Amplify as the interim host.
   address built in would break. A domain the owner holds, pointed at the new endpoint on every create, keeps the
   address, the CORS allowlist and the Cognito settings stable. About 12 USD a year for the name plus about
   0.50 USD a month for a Route 53 hosted zone (approx.); the certificate is free (ACM). (!) Confirm that Express Mode
-  accepts a custom domain and certificate, and how the DNS record is updated on create (done by the IaC stack,
-  ADR-0013). The UI keeps its Amplify domain, which is stable because the Amplify app is not destroyed.
+  accepts a custom domain and certificate, and how the DNS record is updated on create (done by the `compute/`
+  Terraform root, ADR-0016). The UI keeps its Amplify domain, which is stable because the Amplify app is not destroyed.
   ⚠️ Domain name and registrar are the owner's to choose and must not be a name that implies a real clinic.
 - Images from ECR, tagged with the release and the commit; deployments always name an explicit version.
 - Rolling deployment with automatic rollback if new tasks are unhealthy (!) to confirm how Express Mode exposes
@@ -173,8 +173,8 @@ CloudFront too; at that move the allowlisted origin changes to the new UI origin
 - **Identity configuration:** Amazon Cognito is the identity provider ([ADR-0009](0009-login-and-authentication-mechanism.md),
   accepted 2026-10-29). The user pool (Essentials tier), the groups `ADMIN`, `OWNER_ADMIN` and `VET_ADMIN`, the public SPA
   client, the agent's confidential machine client, its resource server and scope, and the hosted login domain are created by the
-  identity stack ([ADR-0013](0013-provision-aws-with-cdk-typescript.md)), one pool per environment, kept when the compute is
-  destroyed. The issuer and client ids are configuration, not secrets, but they are required: a deployed service with missing or
+  `persistent/` Terraform root ([ADR-0016](0016-provision-aws-with-terraform.md)), one pool per environment, kept when the
+  compute is destroyed. The issuer and client ids are configuration, not secrets, but they are required: a deployed service with missing or
   invalid authentication settings **fails to start** rather than running open (see Security implications). The exact redirect
   and logout URLs are the Amplify origin (and `localhost` only in the development pool).
 - **Delegation grants:** a table created by a Flyway migration in the same database (hashed handles, expiry, revocation), with a
@@ -183,11 +183,10 @@ CloudFront too; at that move the allowlisted origin changes to the new UI origin
 
 ### 8. Infrastructure as code
 
-**AWS CDK in TypeScript**, in `infrastructure/`. It is AWS-native, synthesizes CloudFormation (managed state, drift
-detection, rollback), `cdk diff` fits pull-request review, and TypeScript is already in the toolchain. Express Mode
-and Amplify are available through CloudFormation (!) confirm the resource types and how mature the CDK constructs
-are. **Decided 2026-10-26 in [ADR-0013](0013-provision-aws-with-cdk-typescript.md):** CDK in TypeScript, with
-Terraform as the considered alternative.
+**Terraform**, in `infrastructure/`, in three roots by lifecycle (`bootstrap/`, `persistent/`, `compute/`) with remote
+state in S3. **Decided 2026-10-31 and accepted 2026-11-02 in [ADR-0016](0016-provision-aws-with-terraform.md)**, which
+supersedes the CDK choice of [ADR-0013](0013-provision-aws-with-cdk-typescript.md) (2026-10-26). (!) Confirm in the spike
+that the AWS provider can create an ECS Express Mode service and that it accepts container secrets.
 
 ### 9. CI/CD
 
@@ -234,7 +233,7 @@ security review requires private-subnet tasks.
   The data survives destruction through the final snapshot (section 6), and the next create restores from it.
 - ⚠️ The stateful parts may be kept while the compute is destroyed: the Cognito user pool costs nothing at this scale
   and keeps its users and groups, so only the API, the load balancer and the database are removed between sessions.
-  [ADR-0013](0013-provision-aws-with-cdk-typescript.md) already separates those stacks.
+  [ADR-0016](0016-provision-aws-with-terraform.md) already separates them (`persistent/` and `compute/`).
 - Creating and destroying must be one command each, rehearsed and timed, because every demonstration begins with a
   create. ⚠️ The target is to be ready within about 20 minutes (to be measured in the spike); anyone who needs to see
   the application sees a recorded demo and screenshots (the README) while it is down.
@@ -260,7 +259,8 @@ Deploy a throwaway "hello" container and a static page to prove, with notes in t
    works from an Amplify-hosted page.
 4. The UI can be deployed to Amplify from GitHub Actions on a tag with an approval, including the SPA fallback rule
    and the monorepo layout.
-5. The IaC route (CDK or Terraform) can create all of it.
+5. Terraform ([ADR-0016](0016-provision-aws-with-terraform.md)) can create all of it, including the state backend and the
+   (!) items listed in that ADR.
 6. Whether the default Express endpoint changes when the service is recreated, that a custom domain with an ACM
    certificate can front the service, and that a recreate restores the API at the same address within the target
    time (about 20 minutes).
@@ -322,7 +322,7 @@ reached.
 | Database | Aurora PostgreSQL Serverless v2 | Higher floor and more moving parts than RDS for one small database |
 | Database | DynamoDB | The domain is relational and the code is JPA (ADR-0004) |
 | Database | RDS Multi-AZ now | Doubles the database cost for availability a demonstration does not need yet |
-| IaC | Terraform | Considered and not chosen; see [ADR-0013](0013-provision-aws-with-cdk-typescript.md) |
+| IaC | AWS CDK | Chosen first ([ADR-0013](0013-provision-aws-with-cdk-typescript.md)), then superseded by Terraform for recognition and learning ([ADR-0016](0016-provision-aws-with-terraform.md)) |
 | CI/CD | AWS CodePipeline and CodeBuild | A second CI system next to GitHub Actions for no benefit |
 | Credentials | Long-lived IAM user keys in GitHub secrets | A leaked key is a standing credential; OIDC is short-lived |
 | Secrets | Parameter Store SecureString only | No rotation; weaker fit for database credentials |
@@ -388,7 +388,8 @@ This ADR touches secrets, network exposure and authentication paths, so for the 
    2026-10-26): it is created for development sessions, rehearsals and demonstrations and destroyed afterwards, so
    the 50 to 60 USD a month in section 11 applies only to the hours it exists. The monthly cost ceiling is **50 USD** (decided
    2026-10-26). ⚠️ Still open: how "on demand" is done (see section 11). (!) Confirm before Release 2 that the chosen Bedrock model is available in `us-east-1`.
-4. CDK rather than Terraform (**decided 2026-10-26**, [ADR-0013](0013-provision-aws-with-cdk-typescript.md)).
+4. Terraform rather than CDK (**decided 2026-10-31, accepted 2026-11-02**, [ADR-0016](0016-provision-aws-with-terraform.md); it
+   supersedes the CDK choice of 2026-10-26).
 5. ⚠️ Public-subnet API tasks are acceptable for Release 1.
 6. ⚠️ Starting sizes and the database instance class; measured after the first deployment.
 7. ⚠️ Prices, the Express Mode details marked (!), and Amplify's deployment options, all of which change.
