@@ -1,21 +1,22 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { jsonResponse, makeOwner, makePet, renderApp } from '../../test/utils'
+import { jsonResponse, makeOwner, makePet, renderApp, requestedUrls } from '../../test/utils'
+
+// The Edit pet page takes the pet from the owner's list, so the owner holds the pet to edit (Spot, a dog, id 1) and
+// no endpoint serves a pet on its own.
+const OWNER = makeOwner(1, { pets: [makePet(1, 'Spot', { type: { id: 2, name: 'dog' } }), makePet(2, 'Basil')] })
 
 function mockApi(overrides: Record<string, () => Promise<Response>> = {}) {
   const mock = vi.fn<typeof fetch>((input, init) => {
     const url = String(input)
     const override = overrides[`${init?.method ?? 'GET'} ${url}`]
     if (override) return override()
-    if (url.endsWith('/owners/1')) return jsonResponse(makeOwner(1))
+    if (url.endsWith('/owners/1')) return jsonResponse(OWNER)
     if (url.endsWith('/pettypes'))
       return jsonResponse([
         { id: 1, name: 'cat', petCount: 4, visitCount: 4 },
         { id: 2, name: 'dog', petCount: 5, visitCount: 6 },
       ])
-    if (url.endsWith('/pets/1')) return jsonResponse(makePet(1, 'Spot', { type: { id: 2, name: 'dog' } }))
-    // A pet that exists but is not in owner 1's list.
-    if (url.endsWith('/pets/99')) return jsonResponse(makePet(99, 'WrongPet'))
     return jsonResponse({}, 404)
   })
   vi.stubGlobal('fetch', mock)
@@ -24,7 +25,7 @@ function mockApi(overrides: Record<string, () => Promise<Response>> = {}) {
 
 const noContent = () => Promise.resolve(new Response(null, { status: 204 }))
 
-/** Waits for the pet and the pet types, so the form is filled in and Save is enabled. Returns the Name field. */
+/** Waits for the owner and the pet types, so the form is filled in and Save is enabled. Returns the Name field. */
 async function findLoadedForm() {
   const name = await screen.findByLabelText('Name')
   await screen.findByRole('option', { name: 'dog' })
@@ -36,14 +37,15 @@ function putCall(fetchMock: ReturnType<typeof mockApi>) {
 }
 
 describe('EditPetPage', () => {
-  it('prefills the form with the current values', async () => {
-    mockApi()
+  it('prefills the form from the owner, without requesting the pet itself', async () => {
+    const fetchMock = mockApi()
     renderApp('/owners/1/pets/1/edit')
 
     expect(await screen.findByLabelText('Name')).toHaveValue('Spot')
     expect(screen.getByLabelText('Date of Birth')).toHaveValue('2020-09-07')
     expect(screen.getByRole('link', { name: /George Franklin/ })).toHaveAttribute('href', '/owners/1')
     await waitFor(() => expect(screen.getByLabelText('Type')).toHaveValue('2'))
+    expect(requestedUrls(fetchMock).filter((url) => url.includes('/pets/'))).toEqual([])
   })
 
   it('titles the browser tab "Edit pet"', async () => {
@@ -146,20 +148,20 @@ describe('EditPetPage', () => {
     expect(putCall(fetchMock)).toBeUndefined()
   })
 
-  it('shows "not found" for a pet that does not exist', async () => {
-    mockApi({ 'GET /petclinic/api/pets/1': () => jsonResponse({ detail: 'Pet not found' }, 404) })
-    renderApp('/owners/1/pets/1/edit')
-
-    expect(await screen.findByRole('heading', { name: 'Pet not found' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to George Franklin' })).toHaveAttribute('href', '/owners/1')
-  })
-
-  it('shows "not found" for a pet that is not in the owner\'s list', async () => {
-    mockApi()
+  it('shows "not found" for a pet that is not in the owner\'s list, and never requests it', async () => {
+    const fetchMock = mockApi()
     renderApp('/owners/1/pets/99/edit')
 
     expect(await screen.findByRole('heading', { name: 'Pet not found' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to George Franklin' })).toHaveAttribute('href', '/owners/1')
+    expect(requestedUrls(fetchMock).filter((url) => url.includes('/pets/'))).toEqual([])
+  })
+
+  it('shows "not found" when the pet id in the address is not a number', async () => {
+    mockApi()
+    renderApp('/owners/1/pets/abc/edit')
+
+    expect(await screen.findByRole('heading', { name: 'Pet not found' })).toBeInTheDocument()
   })
 
   it('shows "not found" for an owner that does not exist', async () => {

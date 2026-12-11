@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { describeError, isAccessError, describeWriteError } from '../../api/client'
+import { parseId } from '../../api/common'
 import type { Owner, Pet } from '../../api/types'
 import { BackLink } from '../../components/BackLink'
 import { ErrorAlert } from '../../components/ErrorAlert'
@@ -10,32 +11,30 @@ import { PetForm } from './PetForm'
 import { petErrorsFromServer, type PetFormValues } from './petValidation'
 import { useUpdatePet } from './usePets'
 import { useOwnerFromRoute, OwnerNotFound } from '../owners/OwnerRoute'
-import { PetNotFound, usePetFromRoute, PetLoadStatus } from './PetRoute'
+import { PetNotFound } from './PetRoute'
 import { OwnerLoadStatus } from '../owners/OwnerRoute'
 import { usePetTypes } from '../pettypes/usePetTypes'
 
 export function EditPetPage() {
   const { owner, notFound, loadState } = useOwnerFromRoute()
-  const { pet, petNotFound, loadPetState } = usePetFromRoute()
+  const petId = parseId(useParams().petId)
   // Set here, not in EditPet: a child's effect runs before its parent's, so the parent's title would win.
   // The not-found screens set their own title, which replaces this one.
   useDocumentTitle('Edit pet')
 
-  // A pet that exists but belongs to another owner is treated as not found, so /owners/1/pets/99/edit
-  // can never edit (or reveal) a pet of a different owner.
-  const petBelongsToOwner = owner && pet ? owner.pets.some((ownedPet) => ownedPet.id === pet.id) : undefined
-
   if (notFound) return <OwnerNotFound />
-  if (owner && (petNotFound || petBelongsToOwner === false)) {
-    return <PetNotFound owner={owner} />
-  }
+
+  // The pet comes from the owner already loaded (screen-inventory decision A), so there is no request of its own.
+  // A pet of another owner, or a petId that is not a number, is not in the list and shows "not found": the page
+  // can never request, show or edit a pet of a different owner.
+  const pet = owner?.pets.find((ownedPet) => ownedPet.id === petId)
+  if (owner && !pet) return <PetNotFound owner={owner} />
 
   return (
     <>
       <BackLink to="/owners">Owners</BackLink>
       <OwnerLoadStatus {...loadState} />
-      <PetLoadStatus {...loadPetState} />
-      {owner && pet && petBelongsToOwner && <EditPet owner={owner} pet={pet} />}
+      {owner && pet && <EditPet owner={owner} pet={pet} />}
     </>
   )
 }

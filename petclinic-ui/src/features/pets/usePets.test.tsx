@@ -52,9 +52,8 @@ describe('pet mutations refresh what other screens show', () => {
     expect(isStale(client, ['owner', OTHER_OWNER_ID])).toBe(false)
   })
 
-  it('updating a pet marks the owner, the owner lists, the pet and the pet types stale', async () => {
+  it('updating a pet marks the owner, the owner lists and the pet types stale', async () => {
     const { client, wrapper } = setUp(noContent)
-    client.setQueryData(['pet', PET_ID], makePet(PET_ID, 'Rex'))
     const { result } = renderHook(() => useUpdatePet(PET_ID, OWNER_ID), { wrapper })
     expect(isStale(client, ['pet-types'])).toBe(false)
 
@@ -63,20 +62,17 @@ describe('pet mutations refresh what other screens show', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(isStale(client, ['owner', OWNER_ID])).toBe(true)
     expect(isStale(client, OWNERS_LIST_KEY)).toBe(true)
-    expect(isStale(client, ['pet', PET_ID])).toBe(true)
     expect(isStale(client, ['pet-types'])).toBe(true)
   })
 
-  it('deleting a pet drops the pet and marks the owner, the owner lists and the pet types stale', async () => {
+  it('deleting a pet marks the owner, the owner lists and the pet types stale', async () => {
     const { client, wrapper } = setUp(noContent)
-    client.setQueryData(['pet', PET_ID], makePet(PET_ID, 'Rex'))
     const { result } = renderHook(() => useDeletePet(PET_ID, OWNER_ID), { wrapper })
     expect(isStale(client, ['pet-types'])).toBe(false)
 
     result.current.mutate()
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(client.getQueryState(['pet', PET_ID])).toBeUndefined()
     expect(isStale(client, ['owner', OWNER_ID])).toBe(true)
     expect(isStale(client, OWNERS_LIST_KEY)).toBe(true)
     expect(isStale(client, ['pet-types'])).toBe(true)

@@ -468,7 +468,6 @@ describe("pet actions on the owner page", () => {
 
   it("opens the Edit pet page from a pet card", async () => {
     mockApi({
-      "GET /petclinic/api/pets/1": () => jsonResponse(makePet(1, "Leo")),
       "GET /petclinic/api/pettypes": () =>
         jsonResponse([{ id: 1, name: "cat", petCount: 1, visitCount: 0 }]),
     });

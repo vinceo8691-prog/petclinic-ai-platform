@@ -18,11 +18,11 @@ export const PET_FIELD_ORDER: PetField[] = ['name', 'birthDate', 'typeId']
 const LABELS: Record<PetField, string> = {
   name: 'Name',
   birthDate: 'Date of Birth',
-  typeId: 'Type'
+  typeId: 'Type',
 }
 
 const MAX_LENGTH: Record<Exclude<PetField, 'birthDate' | 'typeId'>, number> = {
-  name: 30
+  name: 30,
 }
 
 const NAME_PATTERN = /^\p{L}+([ '-]\p{L}+){0,2}$/u
@@ -61,7 +61,8 @@ export function validatePetField(field: PetField, rawValue: string): string | un
 
   if (value === '') return `${label} is required.`
 
-  if (field === 'name' && value.length > MAX_LENGTH[field]) return `${label} must be ${MAX_LENGTH[field]} characters or fewer.`
+  if (field === 'name' && value.length > MAX_LENGTH[field])
+    return `${label} must be ${MAX_LENGTH[field]} characters or fewer.`
   if (field === 'name' && !NAME_PATTERN.test(value)) {
     return `${label} can only contain letters, with spaces, hyphens or apostrophes between words.`
   }
