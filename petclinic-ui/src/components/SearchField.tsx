@@ -39,7 +39,12 @@ export function SearchField({ id, label, value, hint, onChange, onSubmit, onClea
           onChange={(e) => onChange(e.target.value)}
         />
         {value && (
-          <button type="button" className={`${styles.iconButton} ${styles.searchClear}`} aria-label="Clear search" onClick={onClear}>
+          <button
+            type="button"
+            className={`${styles.iconButton} ${styles.searchClear}`}
+            aria-label="Clear search"
+            onClick={onClear}
+          >
             <Icon name="close" />
           </button>
         )}

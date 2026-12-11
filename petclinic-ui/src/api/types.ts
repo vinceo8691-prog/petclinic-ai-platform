@@ -12,7 +12,6 @@ export type PetType = Schemas['PetType']
 
 export type PetFields = Schemas['PetFields']
 
-
 // What the pet types list and detail endpoints return: the pet type plus how many pets (and their visits) it has,
 // for the Delete pet type confirmation.
 export type PetTypeWithCounts = Schemas['PetTypeWithCounts']

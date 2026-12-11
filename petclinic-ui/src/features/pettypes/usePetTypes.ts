@@ -4,6 +4,6 @@ import { listPetTypes } from '../../api/petTypes'
 export function usePetTypes() {
   return useQuery({
     queryKey: ['pet-types'],
-    queryFn: ({ signal }) => listPetTypes(signal)
+    queryFn: ({ signal }) => listPetTypes(signal),
   })
 }

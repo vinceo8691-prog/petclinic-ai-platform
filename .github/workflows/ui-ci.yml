@@ -36,6 +36,8 @@ jobs:
         run: |
           npm run api:generate
           git diff --exit-code -- src/api/schema.d.ts
+      - name: Check formatting
+        run: npm run format:check
       - name: Lint
         run: npm run lint
       - name: Test

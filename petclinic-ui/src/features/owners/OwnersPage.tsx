@@ -96,10 +96,7 @@ export function OwnersPage() {
     body = <OwnersTableSkeleton />
   } else if (data && data.totalElements === 0) {
     body = searching ? (
-      <EmptyState
-        title="No owners found"
-        action={<Button onClick={() => commitSearch('')}>Show all owners</Button>}
-      >
+      <EmptyState title="No owners found" action={<Button onClick={() => commitSearch('')}>Show all owners</Button>}>
         No owner has a last name starting with “{lastName}”.
       </EmptyState>
     ) : (

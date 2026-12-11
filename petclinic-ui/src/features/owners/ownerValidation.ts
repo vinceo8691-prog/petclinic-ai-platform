@@ -32,7 +32,7 @@ const TELEPHONE = /^[0-9]{10}$/
 export function validateOwnerField(field: OwnerField, rawValue: string): string | undefined {
   const value = rawValue.trim()
   const label = LABELS[field]
-  
+
   if (value === '') return `${label} is required.`
   if (field === 'telephone') {
     return TELEPHONE.test(value) ? undefined : `${label} must be exactly 10 digits, with no spaces or dashes.`

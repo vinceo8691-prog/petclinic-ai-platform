@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event'
 import { renderApp } from '../test/utils'
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => new Promise(() => {})))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(() => new Promise(() => {})),
+  )
 })
 
 describe('AppShell', () => {

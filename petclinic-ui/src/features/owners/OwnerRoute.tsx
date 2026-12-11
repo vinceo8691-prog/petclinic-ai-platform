@@ -26,7 +26,6 @@ export function useOwnerFromRoute() {
   }
 }
 
-
 /** "Loading owner…" or the load error. Renders nothing once the owner is there. */
 export function OwnerLoadStatus({ isPending, error, onRetry }: LoadStatusProps) {
   if (error) {

@@ -52,11 +52,21 @@ function Headers({ sortDirection, onToggleSort }: SortProps) {
           'Name'
         )}
       </th>
-      <th scope="col" className={styles.colTelephone}>Telephone</th>
-      <th scope="col" className={styles.colAddress}>Address</th>
-      <th scope="col" className={styles.colCity}>City</th>
-      <th scope="col" className={styles.colPets}>Pets</th>
-      <th scope="col" className={styles.colActions}>Actions</th>
+      <th scope="col" className={styles.colTelephone}>
+        Telephone
+      </th>
+      <th scope="col" className={styles.colAddress}>
+        Address
+      </th>
+      <th scope="col" className={styles.colCity}>
+        City
+      </th>
+      <th scope="col" className={styles.colPets}>
+        Pets
+      </th>
+      <th scope="col" className={styles.colActions}>
+        Actions
+      </th>
     </tr>
   )
 }

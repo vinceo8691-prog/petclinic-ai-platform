@@ -12,7 +12,10 @@ async function fillValid() {
 
 describe('AddOwnerPage', () => {
   it('is reachable from the Owners page', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => new Promise(() => {})))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => new Promise(() => {})),
+    )
     renderApp('/owners')
 
     await userEvent.click(screen.getByRole('link', { name: 'Add owner' }))
@@ -82,7 +85,9 @@ describe('AddOwnerPage', () => {
   })
 
   it('saves a valid owner and goes to their details', async () => {
-    const fetchMock = vi.fn<typeof fetch>(() => jsonResponse(makeOwner(42, { firstName: 'Maria', lastName: 'Lopez' }), 201))
+    const fetchMock = vi.fn<typeof fetch>(() =>
+      jsonResponse(makeOwner(42, { firstName: 'Maria', lastName: 'Lopez' }), 201),
+    )
     vi.stubGlobal('fetch', fetchMock)
     renderApp('/owners/new')
 
@@ -102,7 +107,10 @@ describe('AddOwnerPage', () => {
   })
 
   it('shows the server message and keeps the form values when saving fails', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse({ detail: 'Telephone already in use' }, 400)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => jsonResponse({ detail: 'Telephone already in use' }, 400)),
+    )
     renderApp('/owners/new')
 
     await fillValid()
@@ -119,7 +127,12 @@ describe('AddOwnerPage', () => {
       status: 400,
       detail: 'The request contains invalid or missing parameters',
       schemaValidationErrors: [
-        { message: `Field '${field}' ${defaultMessage} (rejected value: ${rejectedValue})`, field, rejectedValue, defaultMessage },
+        {
+          message: `Field '${field}' ${defaultMessage} (rejected value: ${rejectedValue})`,
+          field,
+          rejectedValue,
+          defaultMessage,
+        },
       ],
     })
 
@@ -146,7 +159,10 @@ describe('AddOwnerPage', () => {
     })
 
     it('clears the message once the user changes that field', async () => {
-      vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse(rejection('city', 'Madison', 'must not be blank'), 400)))
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(() => jsonResponse(rejection('city', 'Madison', 'must not be blank'), 400)),
+      )
       renderApp('/owners/new')
       await fillValid()
       await userEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -159,7 +175,10 @@ describe('AddOwnerPage', () => {
     })
 
     it('falls back to the server message when it names no field the form has', async () => {
-      vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse(rejection('id', '3', 'must be null'), 400)))
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>(() => jsonResponse(rejection('id', '3', 'must be null'), 400)),
+      )
       renderApp('/owners/new')
       await fillValid()
 
@@ -171,7 +190,10 @@ describe('AddOwnerPage', () => {
   })
 
   it('says the user may not make the change when the server answers 403', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse({ detail: 'Access Denied' }, 403)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => jsonResponse({ detail: 'Access Denied' }, 403)),
+    )
     renderApp('/owners/new')
     await fillValid()
 
@@ -182,7 +204,10 @@ describe('AddOwnerPage', () => {
   })
 
   it('shows the server message for a conflict', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse({ detail: 'Owner already exists' }, 409)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => jsonResponse({ detail: 'Owner already exists' }, 409)),
+    )
     renderApp('/owners/new')
     await fillValid()
 
@@ -192,7 +217,10 @@ describe('AddOwnerPage', () => {
   })
 
   it('cancels back to the owners list', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => new Promise(() => {})))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => new Promise(() => {})),
+    )
     renderApp('/owners/new')
 
     await userEvent.click(screen.getByRole('link', { name: 'Cancel' }))
