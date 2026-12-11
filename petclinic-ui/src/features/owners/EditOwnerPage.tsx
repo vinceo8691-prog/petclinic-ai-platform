@@ -47,7 +47,7 @@ function EditOwnerForm({ owner }: { owner: Owner }) {
           city: owner.city,
           telephone: owner.telephone,
         }}
-        submitLabel="Save changes"
+        submitLabel="Save"
         pendingLabel="Saving…"
         isPending={updateOwner.isPending}
         cancelTo={detailsPath}

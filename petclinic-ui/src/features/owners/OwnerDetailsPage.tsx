@@ -10,8 +10,10 @@ import { formatDate, formatPhone } from '../../lib/format'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { OwnerLoadStatus, OwnerNotFound, useOwnerFromRoute } from './OwnerRoute'
 import { useDeleteOwner } from './useOwners'
+import { useDeletePet } from '../pets/usePets'
 import ui from '../../components/ui.module.css'
 import styles from './OwnerDetails.module.css'
+import { buttonClassName } from '../../components/Button'
 
 export function OwnerDetailsPage() {
   const { owner, notFound, loadState } = useOwnerFromRoute()
@@ -48,12 +50,7 @@ function OwnerDetails({ owner }: { owner: Owner }) {
         title={fullName}
         actions={
           <>
-            <Link
-              to={`/owners/${owner.id}/edit`}
-              className={ui.iconAction}
-              aria-label="Edit owner"
-              title="Edit owner"
-            >
+            <Link to={`/owners/${owner.id}/edit`} className={ui.iconAction} aria-label="Edit owner" title="Edit owner">
               <Icon name="edit" size={18} />
             </Link>
             <button
@@ -91,13 +88,23 @@ function OwnerDetails({ owner }: { owner: Owner }) {
       </section>
 
       <section aria-labelledby="pets-heading" className={styles.section}>
-        <h2 id="pets-heading">Pets ({owner.pets.length})</h2>
+        <PageHeader
+          as="h2"
+          titleId="pets-heading"
+          title={`Pets (${owner.pets.length})`}
+          actions={
+            <Link to={`/owners/${owner.id}/pets/new`} className={buttonClassName('primary')}>
+              <Icon name="plus" />
+              Add Pet
+            </Link>
+          }
+        />
         {owner.pets.length === 0 ? (
           <p className={styles.none}>This owner has no pets yet.</p>
         ) : (
           <ul className={styles.pets}>
             {owner.pets.map((pet) => (
-              <PetCard key={pet.id} pet={pet} />
+              <PetCard key={pet.id} ownerId={owner.id} pet={pet} />
             ))}
           </ul>
         )}
@@ -128,12 +135,47 @@ function petCount(count: number): string {
   return count === 1 ? '1 pet' : `${count} pets`
 }
 
-function PetCard({ pet }: { pet: Pet }) {
+function visitCount(count: number): string {
+  return count === 1 ? '1 visit' : `${count} visits`
+}
+
+function PetCard({ ownerId, pet }: { ownerId: number; pet: Pet }) {
+  const deletePet = useDeletePet(pet.id, ownerId)
+  const [confirmingPetDelete, setConfirmingPetDelete] = useState(false)
+
+  function confirmPetDelete() {
+    // No navigation and no callback: useDeletePet refetches the owner, and when that finishes this card
+    // (and its dialog) disappears from the list. The dialog shows "Deleting…" until then.
+    deletePet.mutate()
+  }
+
   return (
     <li className={styles.pet}>
       <div className={styles.petHeader}>
         <h3>{pet.name}</h3>
         <span className={styles.petType}>{pet.type.name}</span>
+        <div className={styles.petActions}>
+          <Link
+            to={`/owners/${ownerId}/pets/${pet.id}/edit`}
+            className={ui.iconAction}
+            aria-label={`Edit ${pet.name}`}
+            title="Edit pet"
+          >
+            <Icon name="edit" size={18} />
+          </Link>
+          <button
+            type="button"
+            className={`${ui.iconAction} ${styles.deleteButton}`}
+            aria-label={`Delete ${pet.name}`}
+            title="Delete pet"
+            onClick={() => {
+              deletePet.reset()
+              setConfirmingPetDelete(true)
+            }}
+          >
+            <Icon name="trash" size={18} />
+          </button>
+        </div>
       </div>
       <p className={styles.petMeta}>Born {formatDate(pet.birthDate)}</p>
       {pet.visits.length === 0 ? (
@@ -146,6 +188,22 @@ function PetCard({ pet }: { pet: Pet }) {
             </li>
           ))}
         </ul>
+      )}
+      {confirmingPetDelete && (
+        <ConfirmDialog
+          title={`Delete ${pet.name}?`}
+          confirmLabel="Delete"
+          pendingLabel="Deleting…"
+          isPending={deletePet.isPending}
+          errorMessage={deletePet.error ? describeWriteError(deletePet.error) : undefined}
+          onConfirm={confirmPetDelete}
+          onCancel={() => setConfirmingPetDelete(false)}
+        >
+          <p>
+            This permanently deletes the pet
+            {pet.visits.length > 0 && ` and its ${visitCount(pet.visits.length)}`}. It can't be undone.
+          </p>
+        </ConfirmDialog>
       )}
     </li>
   )

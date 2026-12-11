@@ -15,5 +15,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    // Testing Library prints the page's HTML when a query fails. Keep only the start so the error line stays
+    // next to the code frame; raise the number (or run with DEBUG_PRINT_LIMIT=7000) to see more.
+    env: { DEBUG_PRINT_LIMIT: '300' },
   },
 })

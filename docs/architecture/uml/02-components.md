@@ -19,8 +19,10 @@ flowchart LR
         services["Services<br/>Owner, Pet, Visit, Vet, PetType, Specialty, User"]
         repos["Spring Data JPA repositories"]
         advice["ExceptionControllerAdvice<br/>ProblemDetail 400 / 403 / 404 / 409 / 500"]
-        issuer["Token issuer<br/>login, token exchange, delegated token"]
+        grants["Delegation grants<br/>POST /api/agent-grants, default-deny agent ceiling"]
     end
+
+    cognito["Amazon Cognito<br/>hosted login, employee tokens, groups"]
 
     subgraph agent["petclinic-ai-agent"]
         chat["Chat endpoint"]
@@ -30,13 +32,14 @@ flowchart LR
     end
 
     db[("Database")]
-    llm["External LLM provider"]
+    llm["LLM provider<br/>Amazon Bedrock"]
 
     pages --> query --> controllers
     panel -.-> chat
     confirm -.->|"confirmed write, employee token"| controllers
-    pages -.->|"login"| issuer
-    pages -.->|"exchange for delegated token"| issuer
+    pages -.->|"hosted login, PKCE"| cognito
+    pages -.->|"create a grant, employee token"| grants
+    sec -.->|"validates tokens"| cognito
     controllers --> sec
     controllers --> services --> repos --> db
     controllers --> advice
@@ -44,10 +47,10 @@ flowchart LR
     orchestrator -.-> llm
     orchestrator -.-> tools
     orchestrator -.-> proposals
-    tools -.->|"REST reads, delegated read-only token"| controllers
+    tools -.->|"REST reads, machine token and grant handle"| controllers
 
     classDef target stroke-dasharray: 5 5
-    class agent,chat,orchestrator,tools,proposals,confirm,llm,issuer target
+    class agent,chat,orchestrator,tools,proposals,confirm,llm,grants,cognito target
 ```
 
 ## Responsibilities

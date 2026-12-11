@@ -30,7 +30,7 @@ export function AddOwnerPage() {
 
       <OwnerForm
         initialValues={EMPTY}
-        submitLabel="Save owner"
+        submitLabel="Save"
         pendingLabel="Saving…"
         isPending={addOwner.isPending}
         cancelTo="/owners"

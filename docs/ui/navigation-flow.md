@@ -87,7 +87,7 @@ Vets list ─┬──[Add vet]──▶ Add vet ──(save/cancel)──▶ Ve
 Specialties (/specialties) and Pet types (/pet-types): one page each. Add, edit and delete all
 happen on the page (decision B); a delete dialog states what else goes. No outgoing links.
 
-Add user (/admin/users/new): deferred until login exists.
+Add user (/admin/users/new): dropped; users are administered in Cognito (ADR-0009).
 ```
 
 Edit pet and Edit visit find their record inside the owner already loaded (decision A), so a

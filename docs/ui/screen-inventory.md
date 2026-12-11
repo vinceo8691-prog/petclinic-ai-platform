@@ -24,12 +24,12 @@ confirmation before it counts as decided; `Deferred` = known but intentionally n
 | 11 | Edit vet | `/vets/:vetId/edit` | Update a vet; shares the Add vet form. | Proposed | Not started |
 | 12 | Specialties | `/specialties` | One page: the list, an add field, and inline edit and delete for each row. | Decided (decision B) | Not started |
 | 13 | Pet types | `/pet-types` | Same shape as Specialties. | Decided (decision B) | Not started |
-| 14 | Add user | `/admin/users/new` | Create a login account (`ADMIN` only). Create only: the API has no list, edit or delete for users. | Decided; deferred until login exists (decision D) | Not started |
+| 14 | Add user | `/admin/users/new` | Create a login account (`ADMIN` only). Create only: the API has no list, edit or delete for users. | **Dropped** (ADR-0009, decided 2026-10-29): users are administered in Cognito, so there is no Add user screen. Decision D no longer applies | Not planned |
 
 Delete pet, Delete visit and Delete vet are confirmation dialogs on screens 2 and 8, not routes
 (the same pattern as Delete owner). Specialties and Pet types do their deleting inside their own
-list pages. That makes nine routed screens still to build (3 and 6 to 13), plus Add user (14), which is
-deferred, and three new dialogs.
+list pages. That makes nine routed screens still to build (3 and 6 to 13), and three new dialogs. Add user
+(14) is dropped: users are administered in Cognito (ADR-0009).
 
 ### Who does what
 
@@ -40,7 +40,7 @@ convenience; the API enforces access (see [ui-overview.md](ui-overview.md)).
 |---|---|---|
 | Front desk | `OWNER_ADMIN` | Owners, pets, visits (screens 1 to 7 and 9) |
 | Clinic admin | `VET_ADMIN` | Vets, specialties, pet types (screens 8, 10 to 13) |
-| System admin | `ADMIN` | Add user (screen 14); `ADMIN` also satisfies the other two roles ([ADR-0006](../adr/0006-admin-role-hierarchy.md)) |
+| System admin | `ADMIN` | No screen of its own (users are administered in Cognito, ADR-0009); `ADMIN` also satisfies the other two roles ([ADR-0006](../adr/0006-admin-role-hierarchy.md)) |
 
 The Owners list's header pill currently reads "Clinic administration", although owners are front
 desk work and "clinic admin" here means `VET_ADMIN`. Decided 2026-10-13: rename the pill to
@@ -123,7 +123,8 @@ ships; the planned guard (refuse with a 409 when pets use the type, see
 
 - *Standalone pet and visit lists* (`/pets`, `/visits`) — the owner flow reaches these
   through owner details.
-- *Login* — see the security note in [ui-overview.md](ui-overview.md).
+- *Login* — not a screen of ours: sign-in is Cognito's hosted page (ADR-0009); see the security note in
+  [ui-overview.md](ui-overview.md).
 
 ## Decisions from the full-workflow analysis (2026-10-13 to 2026-10-14)
 
@@ -132,7 +133,7 @@ ships; the planned guard (refuse with a 409 when pets use the type, see
 | A | Edit pet and Edit visit prefill from the owner already in the cache (no new calls) rather than their own GET endpoints. | **Decided** |
 | B | Specialties and Pet types are one list page each with an inline form (a single name field makes separate Add and Edit pages near-empty), rather than separate routes like vets. Trade-offs: fewer screens, but inline editing needs care with focus, error placement and tests. | **Decided** |
 | C | Pet types include Delete, with a count-based confirmation, now. | **Decided** (replaces the earlier recommendation to wait for the backend guard) |
-| D | Add user is deferred until login exists ([ADR-0009](../adr/0009-login-and-authentication-mechanism.md)). The form sends a plaintext password, so it must wait for login and HTTPS. | **Decided** |
+| D | Add user was deferred until login existed. **Superseded 2026-10-29:** the screen is dropped, because users are administered in Cognito ([ADR-0009](../adr/0009-login-and-authentication-mechanism.md)) and the browser never sends a new user's password. | **Superseded** |
 | E | Every delete dialog states how many associated objects go with the item (table above). | **Decided** |
 | F | Write errors show the server's `detail`, never "not found": foreign-key failures answered `404` until PC012, which made them `409` (see [ui-overview.md](ui-overview.md#backend-behaviour-the-ui-must-respect)). The client already carries `detail` (the Delete owner dialog shows it), so the work is the rule for new write screens plus reading `schemaValidationErrors`. The backend status is done (PC012, decided 409). The UI half is PC013: write failures show the server's `detail` (a 401 or 403 on a write says "You don't have permission to make this change."), and a 400's field messages show under the field and in the form summary, in friendly wording. | **Decided** (backend PC012, UI PC013) |
 | G | Pet and visit actions sit on Owner details, not behind a pet page. The **Pets** heading row has a right-aligned **Add pet** text button. Each pet card has a top-right cluster of two icon actions, **Edit** (pencil, links to screen 6) and **Delete** (trash, red outline, opens the Delete pet dialog); the name truncates before the cluster. Each card's visits area has an **Add visit** text button (and, when Edit and Delete visit are built, the same per-visit icon pattern). Icon-only controls carry an `aria-label` that names the pet or visit ("Edit Rosy"), a `title` tooltip and a 40px hit area (44px on touch); Delete returns focus to its icon when cancelled. Owner details uses the same `iconAction` pattern for Edit owner and Delete owner. ⚠️ Assumptions: Add pet sits in the Pets heading row rather than beside the card icons, because those icons are per card; Add visit sits in the card body for the same reason. | **Decided** (not yet built) |
@@ -145,7 +146,10 @@ that used to be listed here were built in PC004.
 
 ## Suggested build order
 
-Shell → Owner search → Add owner (done) → Owner details (with Edit and Delete, done) → then:
+Shell → Owner search → Add owner (done) → Owner details (with Edit and Delete, done) → then, as grouped into
+releases by [roadmap.md](../roadmap.md): Add and Edit pet belong to **Release 1**, the confirmation UI for AI
+proposals to **Release 2**, and visits, vets, reference data, the Delete pet dialog and the remaining admin screens
+to **Release 3**. Detail:
 
 1. **Two backend-first fixes, each on its own branch** (decided 2026-10-13): the foreign-key
    failure that answered `404` and now answers `409` (decision F, PC012), then the pet-type usage counts for the Delete pet type
@@ -154,7 +158,7 @@ Shell → Owner search → Add owner (done) → Owner details (with Edit and Del
 2. **Front desk core:** Add pet, Add visit, Edit pet, Edit visit, Delete pet, Delete visit.
 3. **Clinic reads:** Vets list.
 4. **Catalogs and vet admin:** Specialties, Add and Edit vet, Delete vet, Pet types.
-5. **System admin:** Add user, after login (ADR-0009).
+5. **System admin:** no screen (Add user was dropped; users are administered in Cognito, ADR-0009).
 6. Connect the AI assistant once `petclinic-ai-agent` has endpoints.
 
 The AI assistant stays a shell feature. Its confirmed writes call the same endpoints, so every
