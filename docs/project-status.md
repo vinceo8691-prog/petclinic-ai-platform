@@ -2,7 +2,9 @@
 
 **Week of 2026-10-26 to 2026-11-01**, updated 2026-10-29 (Thursday). Update this file at the
 start of each week and replace the sections below; older weeks stay in git history. The
-earlier weeks are summarised under "Where we are". Release 1 starts on Monday 2026-11-02 ([roadmap.md](roadmap.md)).
+earlier weeks are summarised under "Where we are". Release 1 is not bound to dates (owner, 2026-11-13); dates are
+revisited after it ships ([roadmap.md](roadmap.md)). ⚠️ The week heading above and the notes below were last
+refreshed on 2026-10-29 and are stale; a full weekly refresh is still to do.
 
 > ⚠️ **Assumptions to confirm** are marked with ⚠️. The week boundaries (Monday to Sunday) are
 > my assumption, not a decision. PR numbers are GitHub's own; the PCXXX prefix is our title
@@ -53,9 +55,9 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   visits, a new type 0 and 0, unknown id 404). `schema.d.ts` regenerated and `PetTypeWithCounts`
   aliased in `types.ts`. No UI screen uses it yet (the Pet types screen is later), and the
   `['pet-types']` invalidation lands with the pet and visit write screens.
-- **Release planning set (uncommitted, on the Add pet branch `feature/PC015_UIAddPetScreen_release_docs`,
-  committed together with the UI changes when the owner says):** [roadmap.md](roadmap.md) (the owner's five
-  releases, `v0.1.0` to `v0.4.0` and `v1.0.0`, over weeks 1 to 19, each with its acceptance test and criteria),
+- **Release planning set (committed on the pet screens branch `feature/PC015_UIPetScreens_release_docs`, not yet
+  merged; the Add pet UI changes on that branch are still uncommitted):** [roadmap.md](roadmap.md) (the owner's five
+  releases, `v0.1.0` to `v0.4.0` and `v1.0.0`, in 19 planned weeks that are an ordering and not a schedule, each with its acceptance test and criteria),
   [backlog.md](backlog.md) (Must, Should, Could, Later, by release), [ADR-0010](adr/0010-aws-deployment-architecture.md)
   (AWS hosting for Release 1, Proposed), [releasing.md](releasing.md) (versioning, tags, GitHub Releases), a root
   `CHANGELOG.md` and a portfolio `README.md` with screenshots. Decided 2026-10-24: one platform version, backlog
@@ -63,8 +65,8 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   customers; ECS Express Mode replaces it in ADR-0010.** Decided 2026-10-25: Amplify Hosting for
   Release 1 then the UI (only) on S3 and CloudFront from Releases 4 and 5, with API routing a separate decision
   after Releases 1 to 3 (B-081); Release 2 has one owner lookup tool with conditions (B-019); region `us-east-1`, the delegation grant added to
-  Release 2, the agent service is `petclinic-ai-agent`. Since then (2026-10-26 to 2026-10-29): Release 1 starts
-  2026-11-02 and the plan is 19 weeks; the environment runs on demand with a 50 USD monthly ceiling; Apache 2.0
+  Release 2, the agent service is `petclinic-ai-agent`. Since then (2026-10-26 to 2026-10-29): Release 1 was to start
+  2026-11-02 (missed; since 2026-11-13 it has no target date and dates are revisited after it ships); the environment runs on demand with a 50 USD monthly ceiling; Apache 2.0
   license; Terraform for infrastructure as code ([ADR-0016](adr/0016-provision-aws-with-terraform.md), accepted 2026-11-02, replacing
   the earlier CDK choice in ADR-0013); the UI-hosting move in
   [ADR-0015](adr/0015-host-the-ui-on-amplify-then-cloudfront-and-s3.md); the RAG corpus definition in

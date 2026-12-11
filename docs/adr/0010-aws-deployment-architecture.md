@@ -205,7 +205,18 @@ Structured logs to CloudWatch (30 days), with no personal data: the API's DEBUG 
 in the deployed profile, as is debug logging of `org.springframework.web` (it logs response bodies, which include a delegation
 handle). The `X-Agent-Grant` header and `Authorization` are redacted in every application, load balancer and access log.
 Alarms to an email topic for API 5xx rate and latency, no running tasks, database CPU,
-connections and storage, and the budget. Request correlation, health-check detail and tracing arrive in Release 3.
+connections and storage, and the budget. Health-check detail and tracing arrive in Release 3.
+
+**Scope by release (owner decision 2026-11-13).** Release 1 builds only what needs no guessing: log hygiene (above), one
+exception handler that gives every error the same `ProblemDetail` shape with no stack trace and no personal data
+(it is also what the 401 and 403 handlers of ADR-0008 sit behind), and alarms on the metrics AWS already publishes
+(load balancer 5xx and latency, running task count, database CPU, connections and storage). **Custom application
+metrics are deferred to Release 2**, when the agent exists and there is something worth measuring (tool calls and
+their latency, proposals approved or rejected, Bedrock token usage, grant refusals); the list is decided then and
+recorded, starting from the per-turn telemetry of roadmap Release 2, criterion 16 (B-083). **The request correlation id
+moves from Release 3 to Release 2**, because that is the first release in which one user action crosses the UI, the
+agent and the API: one filter sets the id, puts it in the log context and returns it in the error body.
+Release 3 extends it to every endpoint family. This refines this section; it is not a new decision.
 
 ### 11. Cost control
 

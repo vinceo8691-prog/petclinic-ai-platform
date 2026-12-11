@@ -22,6 +22,9 @@ a week. Order inside a table is the proposed order of work. Before starting, pic
 of the current release; a new idea goes at the bottom of its priority table and moves when the roadmap is
 reviewed.
 
+The week numbers in the headings below only order the releases; since 2026-11-13 Release 1 has no target date
+(see the note in [roadmap.md](roadmap.md)).
+
 ## Must
 
 ### Release 1: Cloud foundation (weeks 1 to 7)
@@ -42,6 +45,7 @@ reviewed.
 | B-011 | Tag-triggered deployment workflow using OIDC (no long-lived keys), image build, ECR, human approval | M | Replaces the inert `docker-build.yml` |
 | B-012 | Secure credentials and exposure: Secrets Manager, CORS restricted to the UI origin, HTTPS, no secrets in logs | M | Deployment security decision |
 | B-013 | Smoke tests against the deployed URL and an automated persistent-data restart test | M | The Release 1 acceptance test, automated |
+| B-094 | Logging and error-handling baseline: one exception handler giving every error the same `ProblemDetail` shape (no stack traces, no personal data), a log-leakage test, deployed-profile logging rules, structured logs to CloudWatch (30 days), alarms on AWS-published metrics and the budget | M | Added 2026-11-13. [ADR-0010](adr/0010-aws-deployment-architecture.md) section 10 ("Scope by release"); roadmap Release 1, criterion 13. Pairs with the ADR-0008 handlers (B-005). No custom metrics here (decided in Release 2) |
 | B-014 | Documented and rehearsed backup and restore procedure | S | Database lifecycle decision |
 | B-087 | Custom domain for the API (registrar, Route 53 zone, ACM certificate, DNS updated by the IaC stack on each create) so the address survives on-demand recreation | S | [ADR-0010](adr/0010-aws-deployment-architecture.md) sections 3 and 12 item 6. Owner decision 2026-10-26; about 12 USD a year; depends on the Express Mode custom-domain check in the spike |
 | B-015 | Role-by-operation authorization test matrix | M | The "unauthorized employee" half of the acceptance test |
@@ -64,6 +68,7 @@ reviewed.
 | B-025 | Evaluation set and failure and unauthorized-request tests | M | Includes an injection case and an ambiguous-name case |
 | B-082 | Agent security controls: token validated before any model call and handed over through the tool context, never logged, sanitized tool errors, per-employee memory, expiry handling, plain-text rendering | M | Architecture findings; roadmap Release 2 criteria 11 to 17 |
 | B-083 | Provider conformance suite (stub model in CI, real model on demand) and per-turn telemetry | M | Gate for any model or provider change |
+| B-095 | Request correlation id across the UI, the agent and the API (filter, log context, error body, propagated on every hop), and the decision on which custom CloudWatch metrics to publish | S | Added 2026-11-13; the id moved here from B-033 (Release 3). Roadmap Release 2, criterion 20 and decision 14. Builds on the per-turn telemetry of B-083 |
 | B-084 | Deploy the agent: a second ECS Express service, a task role limited to the chosen model, internal access to the API, no path to the database | M | ⚠️ Whether this belongs to Release 2 or Release 3 is open |
 
 ### Release 3: Complete PetClinic workflows (weeks 11 to 13)
@@ -77,7 +82,7 @@ reviewed.
 | B-030 | Consistent navigation, search, pagination, forms, validation and errors across screens | M | Shared components on second use |
 | B-031 | Role-based access tests and API integration tests for every endpoint family | M | Extends B-015 |
 | B-032 | Frontend end-to-end tests with Playwright, in CI | M | |
-| B-033 | System-wide logging, exception handling, request correlation, health checks, basic monitoring | M | |
+| B-033 | Extend logging and exception handling to every endpoint family, health checks (liveness versus readiness), tracing, and review the alarms | M | Narrowed 2026-11-13: the baseline is B-094 (Release 1) and the correlation id is B-095 (Release 2) |
 | B-034 | CI checks for dependency vulnerabilities and secrets | S | |
 | B-035 | Additional read-only AI tools for selected workflows (only if Release 2 is stable) | M | Each joins the allowlist with its own test |
 
@@ -125,6 +130,7 @@ reviewed.
 | B-059 | Upgrade Vite and TypeScript majors together with the lint tooling | when scheduled | M | Dependabot major bumps were closed on purpose |
 | B-060 | ~~Decide the license for the repository root~~ **Done 2026-10-26: Apache License 2.0** (root `LICENSE` and `NOTICE` added, README updated) | R1 | S | Consistent with the backend's upstream Apache 2.0 file |
 | B-061 | Remove the 7 inherited upstream tags locally and protect release tags | R1 | S | [releasing.md](releasing.md) |
+| B-096 | Check that real API responses match `openapi.yml` in CI (status codes, response bodies, headers), for example response validation in the controller tests or a contract test | R2 (before the agent depends on exact responses) | M | Added 2026-11-17. The generated interfaces fix method signatures only, so spec-to-controller behavioral drift is not caught by the compiler. Two incidents were found by manual comparison: the `200`-versus-`204` update and delete specs (PC010) and the `200`-versus-`201` POST specs (PC008); see [project-status](project-status.md). The TypeScript types (PC008) and the agent's REST tools both trust the spec. Library choice (a new dependency) to be justified in its PR |
 | B-081 | Decide API routing: direct to the Express endpoint or through CloudFront; optionally a small proof of concept comparing the two | R4 (decide first) | S | Criteria: CORS, authentication, latency, caching safety (never cache authenticated or personal responses), operational complexity, cost. Default if undecided: direct. ADR-0010 |
 
 ## Could
@@ -154,6 +160,7 @@ reviewed.
 | B-077 | A mobile application | Not in scope |
 | B-078 | The agent executing writes, or any delete capability | Rejected by [ADR-0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md); needs a new ADR |
 | B-079 | Autonomous clinical recommendations | Not planned: every AI-generated suggestion stays clinician-reviewed |
+| B-093 | Enforce that a pet is only reached through its own owner. Backend: `PUT /owners/{ownerId}/pets/{petId}` and `POST /owners/{ownerId}/pets/{petId}/visits` return 404 when the pet does not belong to `{ownerId}` (`GET` already does), with tests and the 404 in `openapi.yml`; `owner_id NOT NULL` in the PostgreSQL schema (in the Flyway migration). UI: move `api/pets.ts` to the owner-scoped endpoints and drop the client-side ownership check in `EditPetPage`. Optional: add `DELETE /owners/{ownerId}/pets/{petId}` (endpoint, `openapi.yml`, regenerated TypeScript types, tests) | Added 2026-11-11. Small (backend about 3 lines per endpoint plus tests; UI a few lines; the optional delete is medium). Today it is a data-consistency gap, not an authorization one, because every `OWNER_ADMIN` employee can already reach every owner; it becomes an authorization control when pet owners can log in ([future owner login](adr/0009-login-and-authentication-mechanism.md), new ADR). Do it as its own backend pull request after Release 1, or sooner if pet owners get accounts; the PostgreSQL `NOT NULL` rides with the Flyway migration |
 | B-092 | Cost alarm that acts: a budget or CloudWatch billing alarm that notifies the owner and stops the on-demand environment as the 50 USD monthly ceiling nears | Added 2026-10-29. A forgotten running environment is the main cost risk, so the justification is concrete. Chosen over automating grant revocation on group changes (kept as a manual runbook step, B-088). Revisit when the on-demand environment is first deployed (Release 1) |
 
 ## Done (kept short; detail in project-status.md and git history)

@@ -1,7 +1,8 @@
 # Release roadmap
 
 Status as of 2026-10-25. The plan for turning the repository from what exists today into the finished
-PetClinic AI platform, as five releases over about seventeen weeks. The deliverables, the acceptance test and
+PetClinic AI platform, as five releases (planned at 19 weeks, which since 2026-11-13 is an ordering and not a
+schedule; see the note under the calendar). The deliverables, the acceptance test and
 the architectural decisions of each release come from the owner's release plan; the acceptance criteria,
 the mapping to the backlog and the notes on conflicts with earlier decisions are proposals for review
 (⚠️ marks the least certain).
@@ -38,7 +39,8 @@ How it fits with the other planning documents:
 - **Synthetic data only** for every AI feature, and clinician review of every AI-generated clinical
   suggestion. This is a portfolio system, not an autonomous medical decision system.
 - **The weeks are targets, not commitments.** They can move when a finding or a suggestion justifies it, by
-  agreement and by pull request to this document.
+  agreement and by pull request to this document. **Release 1 is not bound to dates** (owner, 2026-11-13): see the
+  note under the calendar below.
 - **Small branches, one pull request at a time** ([project-status.md](project-status.md)). The roadmap
   itself changes by pull request.
 
@@ -76,6 +78,12 @@ then, and treating the weeks as targets that can move by agreement:
 | 3 | 11 to 13 | 11 Jan to 31 Jan 2027 |
 | 4 | 14 to 16 | 1 Feb to 21 Feb 2027 |
 | 5 | 17 to 19 | 22 Feb to 14 Mar 2027 |
+
+> **Update 2026-11-13 (owner): Release 1 is not bound to dates.** The 2 November start was missed, because the pet
+> screens and the Terraform switch came first. Release 1 is finished when its acceptance criteria pass, not by a
+> date, and the dates for every release are revisited after Release 1 ships. Until then the calendar, the
+> working-day counts and the week 3 checkpoint below are historical; read the week numbers as an ordering of the
+> releases, not a schedule. Nothing in the scope of any release changes because of this.
 
 **Days off (owner, 2026-10-26):** Thursday 26 and Friday 27 November (Thanksgiving and the day after), Friday
 25 December and Friday 1 January. Every other weekday is a working day.
@@ -214,6 +222,13 @@ and does not expose secrets.
     claim yields no roles; the readiness check is not ready until security is initialised. The deployed smoke test
     shows an unauthenticated request returns 401, and a CI check shows the deployed configuration cannot disable
     security. (Local development may still run with security off.)
+13. **Logging and error-handling baseline** (B-094, [ADR-0010](adr/0010-aws-deployment-architecture.md) section 10).
+    One exception handler gives every unhandled error the same `ProblemDetail` shape with no stack trace and no
+    personal data, and a test proves it. A log-leakage test shows no personal data, `Authorization` or
+    `X-Agent-Grant` in any log line, and the deployed profile keeps `org.springframework.web` and rejected-value
+    debug logging off. Structured logs reach CloudWatch with 30-day retention, and alarms exist on the AWS-published
+    metrics (5xx, latency, running tasks, database CPU, connections and storage) and the budget. No custom metrics
+    and no correlation id in this release; they start in Release 2.
 
 ### Architectural decisions to settle in this release
 Each becomes an accepted ADR (or an update to one) before its work starts. **Order (owner decision 2026-10-25):** the
@@ -384,6 +399,10 @@ unauthorized requests fail safely.
     like any other client write.
 19. **Provider conformance.** The conformance suite passes on the chosen Bedrock model, and the model identifier,
     region and bounds are recorded in the agent ADR.
+20. **Correlation id** (B-095, moved here from Release 3 on 2026-11-13). Every request through the UI, the agent
+    and the API carries one correlation id: it is generated if absent, appears in every log line of the request,
+    is passed from the UI to the agent and from the agent to the API, and is returned in the error body. A test
+    follows one id across all three services.
 
 ### Architectural decisions to settle in this release
 **Decided:** Proposal A (a Spring AI agent service on ECS), Amazon Bedrock for the model, Bedrock Guardrails only
@@ -413,6 +432,10 @@ and no multi-agent orchestration in this release.
 12. **Whether the agent is deployed in this release** (B-084), or run locally until Release 3.
 13. **Whether a Java client for the API is generated from `openapi.yml` or hand-written for the one endpoint**
     (generation under Boot 4 and Jackson 3 is unverified; one endpoint favours hand-written plus a spec check).
+14. **Which custom CloudWatch metrics to publish, and which alarms they get** (owner decision 2026-11-13: decided
+    here, once the agent exists, not in Release 1). Candidates: tool calls and latency, proposals approved or
+    rejected, Bedrock token usage, grant refusals. Recorded in the agent ADR or an update to ADR-0010 section 10;
+    metric dimensions carry no personal data and no employee identifier.
 
 ---
 
@@ -426,8 +449,8 @@ and no multi-agent orchestration in this release.
 - Consistent navigation, search, pagination, forms, validation and error handling.
 - Role-based access tests and API integration tests.
 - Frontend end-to-end tests with Playwright.
-- System-wide logging and exception handling, request correlation, health checks and basic operational
-  monitoring.
+- System-wide logging and exception handling across every endpoint family, health checks and basic operational
+  monitoring. (The baseline is built in Release 1 and the correlation id in Release 2; this release extends them.)
 - CI checks for builds, tests, dependency vulnerabilities and secrets.
 - Additional read-only AI tools for selected workflows, if Release 2 is stable.
 
@@ -445,16 +468,17 @@ reviewing a visit, with durable storage, appropriate permissions and passing aut
 3. The role-based test matrix and API integration tests cover every endpoint family, against PostgreSQL.
 4. Playwright tests cover login, the acceptance workflow, a permission refusal and a validation error, and run
    in CI.
-5. Every request has a correlation id that appears in the logs and the error body; logs contain no personal
-   data; health checks distinguish liveness from readiness; alarms exist for error rate, no running tasks and
-   database health.
+5. The Release 2 correlation id appears in the logs and the error body of every endpoint family; logs contain no
+   personal data; health checks distinguish liveness from readiness; the Release 1 alarms (error rate, no running
+   tasks, database health) are reviewed and extended with the Release 2 custom metrics.
 6. CI fails on high-severity dependency vulnerabilities and on committed secrets.
 7. ⚠️ Additional read-only AI tools are added only if Release 2's evaluation set is passing; each tool has its own
    role-by-tool test and joins the allowlist.
 8. Automated accessibility checks pass on every screen.
 
 ### Architectural decisions to settle in this release
-Screen priorities against the API; the logging and correlation approach; the monitoring baseline.
+Screen priorities against the API; health-check detail and tracing; extending the monitoring baseline. (The
+logging baseline is in Release 1, the correlation id and the custom metrics are in Release 2.)
 
 ---
 
@@ -680,7 +704,7 @@ recorded. (!) marks a fact to re-verify when the ADR is written, because version
 
 | Decision | Needed by | Where it is tracked |
 |---|---|---|
-| ~~Start date of week 1~~ **decided: 2 November 2026**. Holiday days off **decided** (26, 27 Nov, 25 Dec, 1 Jan). Release 1 weeks **include** work already done and in progress (decided) | decided 2026-10-26 | this document |
+| ~~Start date of week 1~~ ~~decided: 2 November 2026~~ **superseded 2026-11-13: Release 1 is not bound to dates; dates are revisited after it ships.** Holiday days off (26, 27 Nov, 25 Dec, 1 Jan) apply only if dates are set again. Release 1 weeks **include** work already done and in progress (decided) | decided 2026-10-26; superseded 2026-11-13 | this document |
 | Hosting spike results (decided: monthly cost ceiling 50 USD, region `us-east-1`, infrastructure as code is Terraform ([ADR-0016](adr/0016-provision-aws-with-terraform.md), replacing the CDK choice of ADR-0013), the environment runs **on demand**, destroyed between uses) | week 1 to 2 (a time-boxed spike) | [ADR-0010](adr/0010-aws-deployment-architecture.md) |
 | ~~Owner review and acceptance of ADR-0009 and ADR-0007 amendment 9~~ **accepted 2026-10-29** (15 minute token, no refresh token, inverted security default and MFA deferred confirmed). ADR-0008 stays Proposed until its status codes and the two unmeasured 401 body assumptions are addressed at implementation | ADR-0008: Release 1, when the 401/403 handlers are built | [ADR-0009](adr/0009-login-and-authentication-mechanism.md) |
 | Agent framework and architecture ADR | start of Release 2 | to be written |

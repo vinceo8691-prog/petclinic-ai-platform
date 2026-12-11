@@ -12,7 +12,7 @@ write**: a person reviews and applies every change.
 
 **Status:** the foundation is built (REST API, owner screens, CI, documentation) and **Release 1, the cloud
 foundation (`v0.1.0`), is in progress**: pets, login, PostgreSQL with Flyway, and the first AWS deployment. Five
-releases are planned over about seventeen weeks; see [What is built](#what-is-built) and the
+releases are planned, and Release 1 has no target date; see [What is built](#what-is-built) and the
 [roadmap](docs/roadmap.md). This is a personal portfolio project.
 
 ## Why this project
@@ -121,7 +121,7 @@ The AI design is written down before it is built, so each guarantee can be teste
 
 Today security is **off by default** for local development and no login exists; the design is in the ADRs.
 Employee login (Amazon Cognito) and the backend rule that confines agent requests to a default-deny allowlist arrive in Release 1 (`v0.1.0`);
-the delegation grant API and the agent itself follow in Release 2 (`v0.2.0`). The weeks in the plan are targets that can move; see the
+the delegation grant API and the agent itself follow in Release 2 (`v0.2.0`). Release 1 has no target date, and dates are set again after it ships; see the
 [roadmap](docs/roadmap.md).
 
 ## Decisions
