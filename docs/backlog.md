@@ -1,6 +1,6 @@
 # Prioritized backlog
 
-Status as of 2026-10-25. Every work item known today, in priority order, each tied to the release in
+Status as of 2026-12-11. Every work item known today, in priority order, each tied to the release in
 [roadmap.md](roadmap.md) that needs it (R1 to R5). The Must items are the release plan's deliverables, one for
 one; the rest is proposed (⚠️ marks the least certain).
 
@@ -31,9 +31,9 @@ The week numbers in the headings below only order the releases; since 2026-11-13
 
 | ID | Item | Size | Source and notes |
 |---|---|---|---|
-| B-001 | Add pet screen | M | In progress. [screen-inventory](ui/screen-inventory.md) screen 3 |
-| B-002 | Edit pet screen (shares the pet form) | M | Screen 6 |
-| B-003 | Rename the Owners header pill to "Clinic Management" | S | Decided 2026-10-13; rides with Add pet |
+| B-001 | Add pet screen | M | **Done (PC015, merged 2026-12-11).** [screen-inventory](ui/screen-inventory.md) screen 3 |
+| B-002 | Edit pet screen (shares the pet form) | M | **Done (PC015, merged 2026-12-11).** Screen 6; prefills from the cached owner (decision A) |
+| B-003 | Rename the Owners header pill to "Clinic Management" | S | Decided 2026-10-13; was to ride with Add pet but did not (PC015 shipped without it), so still to do |
 | B-004 | Review and accept ADR-0009, ADR-0007 amendment 9 and ADR-0008, first. **ADR-0009 and ADR-0007 amendment 9 accepted 2026-10-29 (done):** Cognito over a self-run issuer, delegation by a backend-controlled grant (Option 1b), session strategy, browser storage, CSRF versus XSS, the fail-closed requirement. What remains is ADR-0008, which stays Proposed until its status codes and 401-body assumptions are settled when the 401/403 handlers are built | S | [ADR-0009](adr/0009-login-and-authentication-mechanism.md). Gate: no AWS deployment work (B-010, B-011) starts until it is accepted. Owner recommendation 2026-10-25; spike notes: [docs/spikes/identity-spike.md](spikes/identity-spike.md), code on branch `feature/PC016_identity_spike` (tag `spike/identity-v1`) |
 | B-005 | Employee authentication on the backend with the three roles: token validation (signature, issuer, expiry, token use, app client id: Cognito access tokens carry no audience), role mapping from Cognito groups, consistent 401 and 403 | L | ADR-0008, ADR-0009. Cognito (ADR-0009); fails closed (B-086). Spike code and tests are reusable with refactoring: validators, group converter, profile guard |
 | B-006 | Login and logout screens, role-aware navigation, session expiry, authorized create and edit workflow | L | Depends on B-004, B-005. A new client library (if one is used) must be justified; tokens stay in memory only (ADR-0009: a hand-written Web Crypto module; the PKCE verifier and `state` are the only values kept in `sessionStorage`, deleted at the callback); no Add user screen. Required tests for the PKCE module (callback, state, replay, cleanup): ADR-0009 decision 2 |
@@ -76,7 +76,7 @@ The week numbers in the headings below only order the releases; since 2026-11-13
 | ID | Item | Size | Source and notes |
 |---|---|---|---|
 | B-026 | Visit workflows: add, edit, delete, and review a visit | M | Screens 7, 9 |
-| B-027 | Remaining pet workflows: delete pet with its visit count | S | Decisions E, G |
+| B-027 | Remaining pet workflows: delete pet with its visit count | S | **Done (PC015, merged 2026-12-11).** Decisions E, G |
 | B-028 | Veterinarian workflows: list, add, edit, delete | M | Screens 8, 10, 11 |
 | B-029 | Reference data: specialties and pet types pages with consequence counts | M | Screens 12, 13; decisions B, C, H |
 | B-030 | Consistent navigation, search, pagination, forms, validation and errors across screens | M | Shared components on second use |

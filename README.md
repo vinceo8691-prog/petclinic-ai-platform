@@ -40,7 +40,7 @@ per-employee guest, and every change goes through a human.
 | Release | Weeks | Theme | State |
 |---|---|---|---|
 | Baseline | done | REST API, owner screens, CI, ADRs and documentation | ✅ merged, untagged |
-| 1 (`v0.1.0`) | 1 to 7 | **Cloud foundation**: pets, employee login and the agent-origin allowlist, PostgreSQL and Flyway, AWS hosting, restart and backup tests, demo | 🚧 in progress (Add pet) |
+| 1 (`v0.1.0`) | 1 to 7 | **Cloud foundation**: pets, employee login and the agent-origin allowlist, PostgreSQL and Flyway, AWS hosting, restart and backup tests, demo | 🚧 in progress (pet screens done) |
 | 2 (`v0.2.0`) | 8 to 10 | **First AI capability**: the delegation grant, one read-only tool and one human-approved proposal | planned |
 | 3 (`v0.3.0`) | 11 to 13 | **Complete PetClinic workflows**: visits, vets, reference data, end-to-end tests, monitoring | planned |
 | 4 (`v0.4.0`) | 14 to 16 | **AI follow-up plans**: a clinician-reviewed, AI-drafted plan from pet history | planned |
@@ -53,10 +53,11 @@ Acceptance criteria for every release are in the [roadmap](docs/roadmap.md); wha
 - Use a complete REST API for owners, pets, pet types, specialties, vets and visits, defined contract-first
   in OpenAPI, with RFC 7807 `ProblemDetail` errors (400, 403, 404 and 409 mapped on purpose).
 - Search owners by last name (case-insensitive prefix), sort and page them, and add, edit and delete an
-  owner in the UI, with validation that mirrors the server and messages shown next to the right field.
+  owner in the UI, and add, edit and delete a pet from the owner details page, with validation that mirrors the
+  server and messages shown next to the right field.
 - Rely on CI for every change: backend build and tests, UI lint, tests and build, and API smoke tests.
 
-**Not yet:** pet editing, visit and vet screens; login (security is off by default); the AI agent (an empty
+**Not yet:** visit and vet screens; login (security is off by default); the AI agent (an empty
 scaffold); any AWS deployment.
 
 ## Architecture

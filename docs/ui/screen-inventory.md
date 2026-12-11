@@ -1,6 +1,6 @@
 # Screen Inventory
 
-Status as of 2026-10-14. Authoritative list of the screens we have decided to build and
+Status as of 2026-12-11. Authoritative list of the screens we have decided to build and
 what each is for. The 2026-10-13 full-workflow analysis (including the administration screens) is
 merged into this document, [navigation-flow.md](navigation-flow.md),
 [screen-mapping.md](screen-mapping.md) and [ui-overview.md](ui-overview.md).
@@ -12,11 +12,11 @@ confirmation before it counts as decided; `Deferred` = known but intentionally n
 | # | Screen | Route | Purpose | Decision | Build |
 |---|---|---|---|---|---|
 | 1 | Owner search | `/owners` | Find owners; paged list with a last-name search. Entry point to the owner flow. | Decided | Built |
-| 2 | Owner details | `/owners/:ownerId` | Show one owner's contact info, their pets and each pet's visits. Hub for owner actions, including Edit owner and the delete action (see below). | Decided | Built (owner, contact and pets with visits; Add pet / Add visit not yet) |
-| 3 | Add pet | `/owners/:ownerId/pets/new` | Register a new pet (name, birth date, type) for an owner. | Decided | Not started |
+| 2 | Owner details | `/owners/:ownerId` | Show one owner's contact info, their pets and each pet's visits. Hub for owner actions, including Edit owner and the delete action (see below). | Decided | Built (owner, contact and pets with visits; Add pet, Edit pet and Delete pet actions; Add visit not yet) |
+| 3 | Add pet | `/owners/:ownerId/pets/new` | Register a new pet (name, birth date, type) for an owner. | Decided | Built (PC015) |
 | 4 | Add owner | `/owners/new` | Create an owner as its own page (first/last name, address, city, telephone). | Decided | Built |
 | 5 | Edit owner | `/owners/:ownerId/edit` | Update an owner's contact details; shares the Add owner form. | Decided | Built |
-| 6 | Edit pet | `/owners/:ownerId/pets/:petId/edit` | Update a pet's name, birth date or type; shares the Add pet form. | Decided | Not started |
+| 6 | Edit pet | `/owners/:ownerId/pets/:petId/edit` | Update a pet's name, birth date or type; shares the Add pet form. | Decided | Built (PC015) |
 | 7 | Add visit | `/owners/:ownerId/pets/:petId/visits/new` | Record a visit (date, description) for a pet. | Decided | Not started |
 | 8 | Vets list | `/vets` | List of vets and their specialties; Add, Edit and Delete actions for `VET_ADMIN`. | Proposed | Not started |
 | 9 | Edit visit | `/owners/:ownerId/pets/:petId/visits/:visitId/edit` | Correct a visit's date or description; shares the visit form with Add visit. | Decided | Not started |
@@ -44,8 +44,8 @@ convenience; the API enforces access (see [ui-overview.md](ui-overview.md)).
 
 The Owners list's header pill currently reads "Clinic administration", although owners are front
 desk work and "clinic admin" here means `VET_ADMIN`. Decided 2026-10-13: rename the pill to
-"Clinic Management", together with the Add pet change (not yet done; `ui-overview.md` still
-describes the current wording).
+"Clinic Management", together with the Add pet change. Add pet shipped in PC015 without the rename, so
+the pill still reads "Clinic administration" (backlog B-003).
 
 ## Shell-level features (not routes)
 
@@ -69,8 +69,8 @@ default id order, and each change returns to page 1. Only Name is sortable.
 **2. Owner details** — Header with the owner's name and two icon actions, **Edit owner** (pencil) and
 **Delete owner** (trash, red outline); a Contact
 section (address, city, formatted telephone); a Pets section with one card per pet showing name,
-type, birth date and its visits. Unknown or non-numeric ids show "Owner not found". Add pet and
-Add visit actions arrive with those screens. Where the pet actions sit is decision G below.
+type, birth date and its visits. Unknown or non-numeric ids show "Owner not found". Add pet, Edit pet and Delete pet are built (PC015); the
+Add visit action arrives with that screen. Where the pet actions sit is decision G below.
 
 **3. Add pet** — Form with name (required), birth date (required), type (select populated
 from pet types). On success, returns to screen 2 showing the new pet. The same form serves
@@ -155,7 +155,7 @@ to **Release 3**. Detail:
    failure that answered `404` and now answers `409` (decision F, PC012), then the pet-type usage counts for the Delete pet type
    dialog (PC014). Write-error handling in the UI (PC013: the server's `detail` and field messages) came
    first so every later write screen reports errors correctly.
-2. **Front desk core:** Add pet, Add visit, Edit pet, Edit visit, Delete pet, Delete visit.
+2. **Front desk core:** Add pet, Edit pet and Delete pet are done (PC015). Still to build: Add visit, Edit visit, Delete visit.
 3. **Clinic reads:** Vets list.
 4. **Catalogs and vet admin:** Specialties, Add and Edit vet, Delete vet, Pet types.
 5. **System admin:** no screen (Add user was dropped; users are administered in Cognito, ADR-0009).

@@ -129,7 +129,7 @@ Already built and counted toward Release 1 where the release plan asks for it:
   (400, 403, 404, 409); Spring Security with method-level authorization and the three roles (HTTP Basic,
   off by default); pet type counts.
 - `petclinic-ui`: app shell, Owners list (search, sort, paging), Add, Edit, Details and Delete owner, generated
-  API types, server field messages in the owner forms. Add pet is in progress.
+  API types, server field messages in the owner forms, and the pet screens (Add, Edit and Delete pet, PC015, merged 2026-12-11).
 - CI on every pull request and on `main` (backend, UI, API smoke tests), Dependabot, protected `main`.
 - Documentation: ADRs 0001 to 0009, architecture and UML documents, UI documents, screens analysis, and this
   planning set.
