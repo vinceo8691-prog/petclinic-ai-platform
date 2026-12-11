@@ -93,7 +93,9 @@ export function OwnerForm({
         {summaryFields.length > 0 && (
           <div ref={summary} tabIndex={-1} role="alert" className={styles.summary}>
             <strong>
-              {hasServerMessages ? 'Some fields were not accepted. Please fix them below.' : 'Please fix the following:'}
+              {hasServerMessages
+                ? 'Some fields were not accepted. Please fix them below.'
+                : 'Please fix the following:'}
             </strong>
             <ul>
               {summaryFields.map((summaryField) => (
@@ -115,11 +117,35 @@ export function OwnerForm({
         )}
 
         <div className={styles.row}>
-          <TextField id="owner-firstName" label="First name" error={visible('firstName')} autoComplete="given-name" {...bind('firstName')} />
-          <TextField id="owner-lastName" label="Last name" error={visible('lastName')} autoComplete="family-name" {...bind('lastName')} />
+          <TextField
+            id="owner-firstName"
+            label="First name"
+            error={visible('firstName')}
+            autoComplete="given-name"
+            {...bind('firstName')}
+          />
+          <TextField
+            id="owner-lastName"
+            label="Last name"
+            error={visible('lastName')}
+            autoComplete="family-name"
+            {...bind('lastName')}
+          />
         </div>
-        <TextField id="owner-address" label="Address" error={visible('address')} autoComplete="street-address" {...bind('address')} />
-        <TextField id="owner-city" label="City" error={visible('city')} autoComplete="address-level2" {...bind('city')} />
+        <TextField
+          id="owner-address"
+          label="Address"
+          error={visible('address')}
+          autoComplete="street-address"
+          {...bind('address')}
+        />
+        <TextField
+          id="owner-city"
+          label="City"
+          error={visible('city')}
+          autoComplete="address-level2"
+          {...bind('city')}
+        />
         <TextField
           id="owner-telephone"
           label="Telephone"

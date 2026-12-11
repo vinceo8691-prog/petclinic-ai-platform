@@ -74,7 +74,10 @@ export function AppShell() {
           PetClinic
         </Link>
         <nav aria-label="Main" className={styles.nav}>
-          <NavLink to="/owners" className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}>
+          <NavLink
+            to="/owners"
+            className={({ isActive }) => `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`}
+          >
             Owners
           </NavLink>
         </nav>

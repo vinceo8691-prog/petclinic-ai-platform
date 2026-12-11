@@ -8,5 +8,3 @@ export interface LoadStatusProps {
 export function parseId(value: string | undefined): number | undefined {
   return value !== undefined && /^\d+$/.test(value) ? Number(value) : undefined
 }
-
-

@@ -122,8 +122,7 @@ function OwnerDetails({ owner }: { owner: Owner }) {
         >
           <p>
             This permanently deletes the owner
-            {owner.pets.length > 0 && `, ${petCount(owner.pets.length)} and all of their visits`}. It can't be
-            undone.
+            {owner.pets.length > 0 && `, ${petCount(owner.pets.length)} and all of their visits`}. It can't be undone.
           </p>
         </ConfirmDialog>
       )}

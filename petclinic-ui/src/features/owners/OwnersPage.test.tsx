@@ -103,9 +103,7 @@ describe('OwnersPage', () => {
 
   it('keeps the rows and says the refresh failed when a later refetch fails', async () => {
     let calls = 0
-    mockFetch(() =>
-      ++calls === 1 ? jsonResponse(makePage()) : Promise.reject(new TypeError('Failed to fetch')),
-    )
+    mockFetch(() => (++calls === 1 ? jsonResponse(makePage()) : Promise.reject(new TypeError('Failed to fetch'))))
     renderApp()
     await screen.findByRole('link', { name: 'Franklin, George' })
 
@@ -296,9 +294,7 @@ describe('OwnersPage', () => {
       renderApp('/owners?sort=lastName&direction=desc')
       await screen.findByRole('link', { name: 'Franklin, George' })
 
-      expect(requestedUrls(fetchMock)[0]).toBe(
-        '/petclinic/api/v2/owners?page=0&size=20&sort=lastName&direction=desc',
-      )
+      expect(requestedUrls(fetchMock)[0]).toBe('/petclinic/api/v2/owners?page=0&size=20&sort=lastName&direction=desc')
       expect(nameHeader()).toHaveAttribute('aria-sort', 'descending')
     })
 

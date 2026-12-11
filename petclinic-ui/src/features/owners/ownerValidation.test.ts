@@ -1,7 +1,13 @@
 import { ApiError } from '../../api/client'
 import { ownerErrorsFromServer, trimOwner, validateOwner, validateOwnerField } from './ownerValidation'
 
-const valid = { firstName: 'George', lastName: 'Franklin', address: '110 W. Liberty St.', city: 'Madison', telephone: '6085551023' }
+const valid = {
+  firstName: 'George',
+  lastName: 'Franklin',
+  address: '110 W. Liberty St.',
+  city: 'Madison',
+  telephone: '6085551023',
+}
 
 describe('validateOwner', () => {
   it('accepts a valid owner', () => {
@@ -69,7 +75,10 @@ describe('validateOwner', () => {
 describe('ownerErrorsFromServer', () => {
   const badRequest = (...entries: Array<{ field: string; rejectedValue: string; defaultMessage: string }>) =>
     new ApiError(400, 'The request contains invalid or missing parameters', {
-      schemaValidationErrors: entries.map((entry) => ({ message: `Field '${entry.field}' ${entry.defaultMessage}`, ...entry })),
+      schemaValidationErrors: entries.map((entry) => ({
+        message: `Field '${entry.field}' ${entry.defaultMessage}`,
+        ...entry,
+      })),
     })
 
   it('words a raw rule as "<Label> is not valid." instead of showing the regular expression', () => {
@@ -80,12 +89,16 @@ describe('ownerErrorsFromServer', () => {
   })
 
   it('keeps a plain-language server reason, with the field label in front', () => {
-    const errors = ownerErrorsFromServer(badRequest({ field: 'city', rejectedValue: 'Madison', defaultMessage: 'must not be blank' }))
+    const errors = ownerErrorsFromServer(
+      badRequest({ field: 'city', rejectedValue: 'Madison', defaultMessage: 'must not be blank' }),
+    )
     expect(errors.city?.message).toBe('City must not be blank.')
   })
 
-  it('prefers the form\'s own wording when its rule also rejects the value', () => {
-    const errors = ownerErrorsFromServer(badRequest({ field: 'telephone', rejectedValue: '12345', defaultMessage: 'must match "x"' }))
+  it("prefers the form's own wording when its rule also rejects the value", () => {
+    const errors = ownerErrorsFromServer(
+      badRequest({ field: 'telephone', rejectedValue: '12345', defaultMessage: 'must match "x"' }),
+    )
     expect(errors.telephone?.message).toBe('Telephone must be exactly 10 digits, with no spaces or dashes.')
   })
 
@@ -109,7 +122,9 @@ describe('ownerErrorsFromServer', () => {
 
 describe('trimOwner', () => {
   it('trims every field', () => {
-    expect(trimOwner({ firstName: ' A ', lastName: ' B ', address: ' C ', city: ' D ', telephone: ' 6085551023 ' })).toEqual({
+    expect(
+      trimOwner({ firstName: ' A ', lastName: ' B ', address: ' C ', city: ' D ', telephone: ' 6085551023 ' }),
+    ).toEqual({
       firstName: 'A',
       lastName: 'B',
       address: 'C',

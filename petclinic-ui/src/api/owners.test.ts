@@ -11,12 +11,18 @@ describe('listOwners', () => {
   })
 
   it('throws an ApiError carrying the server message', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse({ title: 'Bad', detail: 'nope' }, 400)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => jsonResponse({ title: 'Bad', detail: 'nope' }, 400)),
+    )
     await expect(listOwners()).rejects.toMatchObject({ name: 'ApiError', status: 400, message: 'nope' })
   })
 
   it('turns a network failure into a friendly ApiError', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => Promise.reject(new TypeError('Failed to fetch'))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => Promise.reject(new TypeError('Failed to fetch'))),
+    )
     const error = await listOwners().catch((e) => e)
     expect(error).toBeInstanceOf(ApiError)
     expect(error.message).toMatch(/Could not reach the server/)
@@ -77,7 +83,10 @@ describe('deleteOwner', () => {
   })
 
   it('surfaces a 404 as an ApiError', async () => {
-    vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse({ detail: 'gone' }, 404)))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() => jsonResponse({ detail: 'gone' }, 404)),
+    )
     await expect(deleteOwner(7)).rejects.toMatchObject({ status: 404, message: 'gone' })
   })
 })

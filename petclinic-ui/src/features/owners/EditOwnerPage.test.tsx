@@ -71,7 +71,7 @@ describe('EditOwnerPage', () => {
     expect(screen.getByLabelText('Last name')).toHaveValue('Franklin')
   })
 
-  it('shows the server\'s field message under the field and keeps the entered values', async () => {
+  it("shows the server's field message under the field and keeps the entered values", async () => {
     mockApi({
       'PUT /petclinic/api/owners/1': () =>
         jsonResponse(

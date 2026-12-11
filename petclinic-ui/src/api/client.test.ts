@@ -14,9 +14,9 @@ describe('describeWriteError', () => {
   })
 
   it('keeps the network wording', () => {
-    expect(describeWriteError(new ApiError(0, 'Could not reach the server. Check your connection and try again.'))).toBe(
-      'Could not reach the server. Check your connection and try again.',
-    )
+    expect(
+      describeWriteError(new ApiError(0, 'Could not reach the server. Check your connection and try again.')),
+    ).toBe('Could not reach the server. Check your connection and try again.')
   })
 })
 
@@ -26,7 +26,7 @@ describe('serverFieldErrors', () => {
     detail: 'The request contains invalid or missing parameters',
     schemaValidationErrors: [
       {
-        message: "Field 'telephone' must match \"^[0-9]{10}$\" (rejected value: 12345)",
+        message: 'Field \'telephone\' must match "^[0-9]{10}$" (rejected value: 12345)',
         field: 'telephone',
         rejectedValue: '12345',
         defaultMessage: 'must match "^[0-9]{10}$"',
@@ -50,7 +50,10 @@ describe('serverFieldErrors', () => {
 
   it('skips entries that do not name a field, such as those the spec validator produces', () => {
     const error = new ApiError(400, 'Bad request', {
-      schemaValidationErrors: [{ message: "[Path '/lastName'] Instance type (null) does not match" }, { message: 'x', field: '' }],
+      schemaValidationErrors: [
+        { message: "[Path '/lastName'] Instance type (null) does not match" },
+        { message: 'x', field: '' },
+      ],
     })
     expect(serverFieldErrors(error)).toEqual([])
   })
