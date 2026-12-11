@@ -133,7 +133,7 @@ export function OwnersPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Clinic administration"
+        eyebrow="Clinic Management"
         icon="users"
         title="Owners"
         subtitle={subtitle}
