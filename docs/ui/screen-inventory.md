@@ -42,10 +42,9 @@ convenience; the API enforces access (see [ui-overview.md](ui-overview.md)).
 | Clinic admin | `VET_ADMIN` | Vets, specialties, pet types (screens 8, 10 to 13) |
 | System admin | `ADMIN` | No screen of its own (users are administered in Cognito, ADR-0009); `ADMIN` also satisfies the other two roles ([ADR-0006](../adr/0006-admin-role-hierarchy.md)) |
 
-The Owners list's header pill currently reads "Clinic administration", although owners are front
-desk work and "clinic admin" here means `VET_ADMIN`. Decided 2026-10-13: rename the pill to
-"Clinic Management", together with the Add pet change. Add pet shipped in PC015 without the rename, so
-the pill still reads "Clinic administration" (backlog B-003).
+The Owners list's header pill used to read "Clinic administration", although owners are front
+desk work and "clinic admin" here means `VET_ADMIN`. Decided 2026-10-13 and done in PC021 (backlog B-003):
+the pill now reads "Clinic Management".
 
 ## Shell-level features (not routes)
 

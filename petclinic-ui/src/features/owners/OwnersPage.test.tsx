@@ -66,7 +66,7 @@ describe('OwnersPage', () => {
     mockFetch(() => jsonResponse(makePage()))
     renderApp()
 
-    expect(screen.getByText('Clinic administration')).toBeInTheDocument()
+    expect(screen.getByText('Clinic Management')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Owners' })).toBeInTheDocument()
     await screen.findByRole('link', { name: 'Franklin, George' })
   })

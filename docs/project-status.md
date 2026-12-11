@@ -78,8 +78,8 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   confirmed 2026-10-25).
 - **Pet screens (PC015, merged 2026-12-11).** Add, Edit and Delete pet are built; Edit pet finds the pet in the
   cached owner and calls `PUT /pets/{id}`. Because that endpoint carries no owner, the backend never checks that
-  a pet belongs to the owner in the URL; this is B-053, to be fixed before any AI write tool exists. Still open
-  from that work: the Owners header pill rename (B-003) and visit screens.
+  a pet belongs to the owner in the URL; this is B-053, to be fixed before any AI write tool exists. The Owners header pill
+  rename (B-003) followed in PC021. Still open: the visit screens.
 - `petclinic-ai-agent` is still scaffolding only; the assistant in the UI is a stub panel.
 
 ## Completed recently
