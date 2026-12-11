@@ -95,7 +95,7 @@ function OwnerDetails({ owner }: { owner: Owner }) {
           actions={
             <Link to={`/owners/${owner.id}/pets/new`} className={buttonClassName('primary')}>
               <Icon name="plus" />
-              Add Pet
+              Add pet
             </Link>
           }
         />
@@ -151,8 +151,10 @@ function PetCard({ ownerId, pet }: { ownerId: number; pet: Pet }) {
   return (
     <li className={styles.pet}>
       <div className={styles.petHeader}>
-        <h3>{pet.name}</h3>
-        <span className={styles.petType}>{pet.type.name}</span>
+        <div className={styles.petTitle}>
+          <h3>{pet.name}</h3>
+          <span className={styles.petType}>{pet.type.name}</span>
+        </div>
         <div className={styles.petActions}>
           <Link
             to={`/owners/${ownerId}/pets/${pet.id}/edit`}

@@ -38,7 +38,7 @@ describe('AddPetPage', () => {
     mockApi()
     renderApp('/owners/1')
 
-    await userEvent.click(await screen.findByRole('link', { name: 'Add Pet' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Add pet' }))
 
     expect(await screen.findByRole('heading', { name: 'Add pet' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /George Franklin/ })).toHaveAttribute('href', '/owners/1')
