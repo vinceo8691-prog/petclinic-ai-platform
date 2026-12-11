@@ -34,7 +34,7 @@ PC018 on 2026-12-11.
 | #23 | PC014 | Pet type usage counts for the delete confirmation (decision H, backend half): `PetTypeWithCounts` on `GET /pettypes` | merged (before PC017) |
 | #24 | PC017 | Identity spike findings recorded in `docs/spikes/identity-spike.md` (docs only; the spike code stays on branch `feature/PC016_identity_spike`, tag `spike/identity-v1`) | 2026-10-28 |
 | #35 | PC015 | Add pet, Edit pet (prefilled from the cached owner, decision A) and Delete pet (dialog states the visit count) on Owner details; pet validation; invalidation of `['owner', id]`, `['owners']` and `['pet-types']` after every pet write; Prettier config; release planning docs, ADR-0016 (Terraform) | 2026-12-11 |
-| #25 to #39 | (Dependabot) | Ten dependency PRs merged (all 12 open security alerts cleared), two closed; see "Backlog" | 2026-12-11 |
+| #25 to #39 | (Dependabot) | Eight dependency PRs merged (all 12 open security alerts cleared), two closed by hand; see "Backlog" | 2026-12-11 |
 | #40 | PC018 | The UI formatted with Prettier; a "Check formatting" step in `ui-ci.yml`; `endOfLine: auto` for Windows checkouts | 2026-12-11 |
 
 Also already on `main` before the PC numbering: the `ROLE_ADMIN` hierarchy (ADR-0006) and the
