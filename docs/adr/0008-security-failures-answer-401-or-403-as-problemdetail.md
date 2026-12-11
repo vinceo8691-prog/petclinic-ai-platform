@@ -4,7 +4,10 @@ Date: 2026-10-11
 
 ## Status
 
-Proposed
+Proposed, until the two deferred items under "Assumptions to confirm" are addressed at implementation (owner decision
+2026-10-29). Amended 2026-10-26: the delegation is a grant, not an `act` token
+([ADR-0007](0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9), so decisions 1, 2 and 5 and the verification list
+name grants, and decision 6 adds the status contract for token and grant failures.
 
 ## Context
 
@@ -41,14 +44,17 @@ What the current arrangement does and does not give:
 
 1. **Two statuses, no 500.** Not authenticated, or invalid, expired or missing credentials or
    token: **401**, with a `WWW-Authenticate` header for the scheme in use. Authenticated but
-   not permitted, including a request capped because it carries the agent's `act` claim
-   (ADR-0007 decision 1): **403**. A security failure is never 404 and never 500.
+   not permitted, including a request from the agent that its grant does not allow
+   (ADR-0007 decisions 1 and 6): **403**. A security failure is never 404 and never 500.
 2. **One path, owned by Spring Security.** Security exceptions are not handled by controller
    advice. The general `@ExceptionHandler(Exception.class)` must rethrow
    `AuthenticationException` and `AccessDeniedException` so `ExceptionTranslationFilter`
    handles them, and the filter chain is configured with a single `AuthenticationEntryPoint`
    (401) and a single `AccessDeniedHandler` (403). Failures raised by filters we add (token
-   validation, the agent-origin cap) use the same two handlers. Because the translation
+   validation, the grant filter, the agent-origin ceiling) use the same two handlers. **They answer by setting the status
+   (`response.setStatus`), never `sendError`:** `sendError` makes the servlet container re-dispatch to `/error`, where the
+   ceiling re-authorizes the request and turned a 401 into a 403 (found in the identity spike, finding F17, invisible to
+   MockMvc). Because the translation
    filter knows whether the caller is anonymous, a denied anonymous request becomes 401, not
    403.
 3. **One body.** Both handlers write the same RFC 7807 `ProblemDetail` as
@@ -59,8 +65,23 @@ What the current arrangement does and does not give:
    reason a token failed beyond a generic category. Authorization is evaluated before the
    method runs, so a denied caller learns nothing about whether a record exists.
 5. **Logged, not exposed.** Denied attempts are logged at WARN with the principal (as the
-   advice does today) and never with the token or credential.
-6. **The interim stays until this is built.** The advice's `AccessDeniedException` handler
+   advice does today) and never with the token, the grant handle or any credential.
+6. **Status contract for tokens and grants** *(added 2026-10-26, from the identity spike's attack tests; the codes are
+   proposals)*:
+
+   | Situation | Status | Notes |
+   |---|---|---|
+   | Missing, malformed, expired or wrongly signed token; wrong issuer, wrong token use (an ID token) or an unknown app client | 401 | Generic body, no reason given |
+   | A grant handle that is present but empty, repeated, unknown, expired, revoked or issued to another client | 401 | The same answer for every cause, so a caller learns nothing about which; the agent and UI obtain a new grant |
+   | Key source unreachable and no key cached | 401 | Fail closed. Not 503 (Spring's behaviour, tested) |
+   | The agent's machine token with **no handle at all** (the header is absent), or with a valid grant for an operation it does not allow (every write, every other read, grant creation) | 403 | Code "not permitted via the assistant". Resolved and confirmed by the owner 2026-10-29: the caller is authenticated but has no authority, so 403; an unusable handle that is present is 401 (the row above) |
+   | An employee token presented with a handle | 403 | Only the agent may use a handle |
+   | An employee whose roles do not allow the operation | 403 | Code for a role lacking permission |
+   | More active grants than the per-employee cap | 429 | |
+   | Grant store unavailable | 503 with `Retry-After` | Never access; recovers by itself |
+   | Request rejected by the servlet firewall (control characters, `..`, `;`, `//`, encoded dots) | 400, or 401 where the error dispatch rewrites it | Cosmetic difference; a custom rejected-request handler would make it a uniform 400 |
+
+7. **The interim stays until this is built.** The advice's `AccessDeniedException` handler
    remains the live mechanism; it is replaced, not layered over, when the filter-level
    handlers produce an identical body.
 
@@ -74,7 +95,10 @@ body:
 - a valid user without the role: 403, for a v1 and a v2 endpoint, a read and a write;
 - `ROLE_ADMIN` alone passes (hierarchy, ADR-0006) and `OWNER_ADMIN` is denied `VET_ADMIN`
   endpoints;
-- a delegated (`act`) token attempting a write: 403 with the assistant-specific code;
+- the agent under a valid grant attempting a write, another read, a malformed path or grant creation: 403 with the
+  assistant-specific code (never data, never a success);
+- each row of the status contract in decision 6, over **real HTTP against an embedded server** as well as through
+  `springSecurity()`, because MockMvc does not perform the container's error dispatch;
 - an anonymous request to a method-secured path that is not behind
   `anyRequest().authenticated()`: 401;
 - a security exception thrown from deep inside a service is not turned into 500.
@@ -115,13 +139,20 @@ distinction also affects what an attacker can learn about whether a credential w
 ## Assumptions to confirm
 
 - The current 401 body is not a `ProblemDetail`; this has not been measured and must be
-  checked when this is implemented.
-- Whether the login endpoint (outside this ADR) is public and how its failures are reported is
-  decided in the login and token ADR.
-- The stable `title` and code values are proposals.
+  checked when this is implemented (to be revisited at implementation).
+- The status codes in decision 6 (in particular 429 for the grant cap and 503 with `Retry-After` for a grant store failure)
+  are confirmed at implementation, together with how the UI handles each.
+- Settled by the owner (2026-10-29): the stable `title` and the two stable codes ("your role lacks permission" and "not
+  permitted via the assistant") are accepted as the approach; the exact strings are written in the first implementation pull
+  request and then not changed.
+- Settled by the owner (2026-10-29): the cosmetic difference for requests rejected by the servlet firewall (400, or 401
+  where the error dispatch rewrites it) is accepted; a custom rejected-request handler is not built.
+- Settled (2026-10-29): there is no login endpoint of ours. Sign-in is Cognito's hosted login, so how login failures are
+  reported is decided by [ADR-0009](0009-login-and-authentication-mechanism.md).
 
 ## Revisit if
 
 - The platform adopts an identity provider (Cognito) whose resource-server defaults write
-  their own error bodies: re-check decision 3.
+  their own error bodies: re-check decision 3. (Cognito is adopted in ADR-0009; the Spring resource server's default 401 body
+  is not a `ProblemDetail` and must be replaced by the shared handlers.)
 - A new filter can reject requests: it must use the same handlers.

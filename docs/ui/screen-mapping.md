@@ -38,7 +38,7 @@ Security is off by default.
 | Delete vet ⚠️ | `DELETE /vets/{vetId}` | `deleteVet` | Delete action | VET_ADMIN | Not started |
 | Specialties | `GET`/`POST /specialties`, `PUT`/`DELETE /specialties/{id}` | `listSpecialties`, `addSpecialty`, `updateSpecialty`, `deleteSpecialty` | The whole catalog screen | VET_ADMIN | Not started |
 | Pet types | `GET`/`POST /pettypes`, `PUT`/`DELETE /pettypes/{id}` | `listPetTypes`, `addPetType`, `updatePetType`, `deletePetType` | The whole catalog screen (`GET` is also open to `OWNER_ADMIN`); `GET` returns `PetTypeWithCounts` for the delete confirmation (decision H, built in PC014) | VET_ADMIN | Not started |
-| Add user | `POST /users` | `addUser` | Create an account (deferred, decision D) | ADMIN | Not started |
+| Add user | `POST /users` | `addUser` | Create an account (dropped: users are administered in Cognito, ADR-0009) | ADMIN | Not planned |
 | Assistant panel | `petclinic-ai-agent` (none yet) | — | TBD | TBD | Preview only |
 
 ## Request details for built screens
