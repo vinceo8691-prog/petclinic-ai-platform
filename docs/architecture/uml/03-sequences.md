@@ -49,25 +49,27 @@ sequenceDiagram
     actor Staff as Clinic staff
     participant UI as petclinic-ui
     participant Agent as petclinic-ai-agent
-    participant LLM as External LLM provider
+    participant LLM as LLM provider (Amazon Bedrock)
     participant API as spring-petclinic-rest
     participant DB as Database
 
     Staff->>UI: "Find owners named Davis and update George's phone"
-    Note over UI,Agent: The UI exchanges the employee's token for a delegated read-only token (act = agent) at the issuer
-    UI->>Agent: POST chat message with the delegated token only
+    Note over UI,API: Once per conversation, the UI asks the API for a short-lived delegation grant with the employee's own token
+    UI->>API: POST /api/agent-grants (employee token)
+    API-->>UI: Opaque handle, expires in minutes (roles are snapshotted in the stored grant)
+    UI->>Agent: POST chat message with the handle only
     Agent->>LLM: Prompt and read-only tool definitions
     LLM-->>Agent: Tool call searchOwners(lastName="Davis")
 
     Note over Agent,API: Read, made as the employee, so the backend applies the employee's roles
-    Agent->>API: GET /api/v2/owners?lastName=Davis (delegated read-only token)
+    Agent->>API: GET /api/agent-tools/owner-lookup (agent's machine token and X-Agent-Grant handle)
     alt employee lacks OWNER_ADMIN
         API-->>Agent: 403 ProblemDetail
         Agent-->>UI: Not permitted
     else allowed
         API->>DB: Query
         DB-->>API: Rows
-        API-->>Agent: 200 OwnerPageDto
+        API-->>Agent: 200 the least owner data the lookup needs
         Agent->>LLM: Tool result (only data the employee may see)
         LLM-->>Agent: Proposal UPDATE_OWNER_TELEPHONE(ownerId 1, telephone 6085551023)
         Agent->>Agent: Validate against the closed proposal schema

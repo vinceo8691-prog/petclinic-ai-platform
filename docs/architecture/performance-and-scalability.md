@@ -31,7 +31,7 @@ Related: [system-overview](system-overview.md), [deployment diagram](uml/05-depl
 | UI debounces search (300 ms), keeps the previous page while the next loads, and does not refetch on window focus | Decided | `OwnersPage.tsx`, `App.tsx` (`staleTime` 30 s) |
 | A page of owners probably costs a query per owner and per pet | Known (expected, not measured) | `Owner.pets` and `Pet.visits` are eager and the paged query has no fetch join |
 | The last-name search and sort use `LOWER(last_name)`, which the plain `last_name` index may not serve on PostgreSQL or MySQL | Known (expected, not measured) | `OwnerRepository`; the tests do not exercise PostgreSQL or MySQL |
-| With security enabled, every request pays a BCrypt check and two JDBC queries | Known (measured once, see [Measurements](#measurements)) | HTTP Basic is stateless and no session is created; about 70 to 90 ms per request against 5 to 10 ms with security off, on a local machine; `BasicAuthenticationConfig` |
+| With security enabled, every request pays a BCrypt check and two JDBC queries | Known (measured once, see [Measurements](#measurements)) | HTTP Basic is stateless and no session is created; about 70 to 90 ms per request against 5 to 10 ms with security off, on a local machine; `BasicAuthenticationConfig`. This describes the Basic path; the deployed target validates Cognito tokens instead (ADR-0009), and its cost has not been measured |
 | v1 list endpoints (`/owners`, `/pets`, `/visits`) are unbounded | Known | The UI uses the paged v2 endpoints |
 | Whether any of the above matters at the real data size | Open | Needs a measurement with realistic data on PostgreSQL |
 | Latency of the AI assistant | Open | There is no agent yet, and model latency is not known; a tool loop multiplies it by the number of tool calls |
@@ -54,7 +54,7 @@ Related: [system-overview](system-overview.md), [deployment diagram](uml/05-depl
 | Item | Status | Detail |
 |---|---|---|
 | The three applications are separate deployables and scale independently | Decided | [ADR-0002](../adr/0002-separate-ai-agent-from-ui-and-rest-api.md) |
-| The target runs on Fargate behind an ALB, with CloudFront and S3 for the UI and RDS for data | Decided (target; not built) | `CLAUDE.md`, [deployment diagram](uml/05-deployment.md) |
+| The target runs on Fargate (ECS Express Mode) behind a load balancer with RDS for data; the UI is on Amplify Hosting for Releases 1 to 3, then CloudFront and S3 | Decided (target; not built; ADR-0010 Proposed until its spike) | `CLAUDE.md`, [ADR-0010](../adr/0010-aws-deployment-architecture.md), [ADR-0015](../adr/0015-host-the-ui-on-amplify-then-cloudfront-and-s3.md), [deployment diagram](uml/05-deployment.md) |
 | Adding API tasks scales request handling; the database connection count and RDS size do not scale that way | Known | Connections equal tasks times pool size |
 | The expected number of owners, users and requests | Open | Not known; this single fact decides most of the items in this document |
 | Autoscaling policy, minimum and maximum task counts | Open | Needs the expected load and measured per-task throughput |

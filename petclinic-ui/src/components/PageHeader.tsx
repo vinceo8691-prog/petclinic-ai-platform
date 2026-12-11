@@ -10,9 +10,13 @@ interface Props {
   eyebrow?: string
   /** Icon shown in a tile beside the title. */
   icon?: IconName
+  /** Heading level of the title: the page's main heading is an h1, a section's heading is an h2. */
+  as?: 'h1' | 'h2'
+  /** Id for the heading, so a section can name itself with aria-labelledby. */
+  titleId?: string
 }
 
-export function PageHeader({ title, subtitle, actions, eyebrow, icon }: Props) {
+export function PageHeader({ title, subtitle, actions, eyebrow, icon, as: Heading = 'h1', titleId }: Props) {
   return (
     <div className={styles.pageHeader}>
       <div>
@@ -29,7 +33,7 @@ export function PageHeader({ title, subtitle, actions, eyebrow, icon }: Props) {
             </span>
           )}
           <div>
-            <h1>{title}</h1>
+            <Heading id={titleId}>{title}</Heading>
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           </div>
         </div>
