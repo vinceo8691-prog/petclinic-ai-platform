@@ -365,7 +365,7 @@ describe('pet actions on the owner page', () => {
     renderApp('/owners/1')
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Pets (3)' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Add Pet' })).toHaveAttribute('href', '/owners/1/pets/new')
+    expect(screen.getByRole('link', { name: 'Add pet' })).toHaveAttribute('href', '/owners/1/pets/new')
   })
 
   it("links each pet card to that pet's edit page", async () => {
@@ -374,6 +374,20 @@ describe('pet actions on the owner page', () => {
 
     expect(await screen.findByRole('link', { name: 'Edit Leo' })).toHaveAttribute('href', '/owners/1/pets/1/edit')
     expect(screen.getByRole('link', { name: 'Edit Basil' })).toHaveAttribute('href', '/owners/1/pets/2/edit')
+  })
+
+  it("keeps a pet's name and type together and apart from its actions, so a long name cannot push the actions down", async () => {
+    mockApi()
+    renderApp('/owners/1')
+
+    const nameHeading = await screen.findByRole('heading', { level: 3, name: 'Leo' })
+    const title = nameHeading.parentElement as HTMLElement
+    const actions = screen.getByRole('link', { name: 'Edit Leo' }).parentElement as HTMLElement
+
+    expect(title).toHaveTextContent('Leo')
+    expect(title).toHaveTextContent('cat')
+    expect(title).not.toContainElement(actions)
+    expect(title.parentElement).toContainElement(actions)
   })
 
   it('opens the Edit pet page from a pet card', async () => {

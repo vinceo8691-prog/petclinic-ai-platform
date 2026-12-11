@@ -54,18 +54,28 @@
 }
 .petHeader {
   display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+/* The name and type tag wrap inside this group, so a long name never pushes the actions onto their own row. */
+.petTitle {
+  display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
+  min-height: var(--control-h);
+  min-width: 0;
 }
 .petHeader h3 {
+  margin: 0;
   font-size: 16px;
   overflow-wrap: anywhere;
 }
 .petActions {
   display: flex;
+  flex: none;
   gap: var(--space-1);
-  margin-left: auto;
 }
 .petType {
   flex: none;
