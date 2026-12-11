@@ -13,7 +13,8 @@ flowchart TB
     end
 
     db[("Relational database<br/>H2 locally, RDS on AWS")]
-    llm["External LLM provider"]
+    llm["LLM provider<br/>Amazon Bedrock"]
+    cognito["Amazon Cognito<br/>employee sign-in"]
     aws["AWS platform services<br/>Secrets Manager, Parameter Store, CloudWatch"]
 
     staff -->|"browser, HTTPS"| ui
@@ -22,11 +23,13 @@ flowchart TB
     agent -.->|"REST only, never the database"| api
     api -->|"JPA"| db
     agent -.->|"prompts and tool calls"| llm
+    ui -.->|"hosted login"| cognito
+    api -.->|"validates tokens"| cognito
     api -.->|"config, secrets, logs"| aws
     agent -.->|"config, secrets, logs"| aws
 
     classDef target stroke-dasharray: 5 5
-    class agent,llm,aws target
+    class agent,llm,cognito,aws target
 ```
 
 ## Notes

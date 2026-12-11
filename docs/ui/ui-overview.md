@@ -278,21 +278,21 @@ exists.
   (`ADMIN` outranks the other two, [ADR-0006](../adr/0006-admin-role-hierarchy.md)).
   Owner/pet/visit endpoints require `OWNER_ADMIN`; vet/specialty writes require
   `VET_ADMIN`; pet types are readable by either.
-- ⚠️ **No login flow is designed yet.** Screens send no credentials and assume security is
-  off; `401`/`403` are shown as "You don't have access…". A login design (and how
-  tokens/credentials are held in the browser) is a prerequisite for any non-local deployment
-  and needs its own ADR ([ADR-0009](../adr/0009-login-and-authentication-mechanism.md), a
-  placeholder). Never put credentials in `VITE_*` variables: they are inlined into
+- **There is no login in the UI yet.** Screens send no credentials and assume security is
+  off; `401`/`403` are shown as "You don't have access…". The design is decided in
+  [ADR-0009](../adr/0009-login-and-authentication-mechanism.md) (accepted 2026-10-29) and built in
+  Release 1: Amazon Cognito's hosted login with authorization code and PKCE, a small Web Crypto module in
+  the UI, and the access token held in memory only (the PKCE verifier and `state` are the one exception,
+  kept in `sessionStorage` across the redirect and deleted at the callback). It is a prerequisite for any
+  non-local deployment. Never put credentials in `VITE_*` variables: they are inlined into
   the public bundle.
 - Owner data is personal data. It is held in memory only (React Query cache), never written
   to browser storage or logged. All API text is rendered through React's default escaping.
 - Hiding or disabling actions by role is a convenience only; the backend enforces access. Until
   login exists, navigation shows every section and the API's `403` produces the existing "no
   access" state. A `403` is the normal "no access" state, not a bug.
-- **Add user** (deferred, decision D) sends a plaintext password and role names from the browser to
-  `POST /users`. That is acceptable only over HTTPS and only for `ADMIN`, so it waits for the login
-  work (ADR-0009). The form must never log or cache the password; as a mutation, not a query, it is
-  not cached.
+- **There is no Add user screen.** It was dropped (ADR-0009, 2026-10-29): employees are created and given
+  groups by an administrator in Cognito, so the browser never sends a new user's password to `POST /users`.
 - **Reference-data deletes are the most destructive operations in the system** (backend behaviour 1
   above), so they need an explicit confirmation and, ideally, the backend guard.
 - AI writes to any of these endpoints still need human confirmation; the same write functions and
@@ -300,13 +300,13 @@ exists.
 - **AI-initiated writes (decided in [ADR-0007](../adr/0007-ai-agent-acts-on-behalf-of-the-employee.md),
   not built):** a confirmation dialog is consent, not authorization. The agent can read owner and
   visit text that someone typed, so it must be treated as capable of being steered by that text.
-  So the agent never writes: it acts as the requesting employee through a delegated read-only
-  token that the backend verifies and caps, and it returns proposals that the UI shows and
-  executes with the employee's own token. No password reaches the agent. The write is recorded
+  So the agent never writes: it acts as the requesting employee under a short-lived, read-only
+  delegation grant that the UI creates (one per conversation) and the backend checks and caps, and it returns
+  proposals that the UI shows and executes with the employee's own token. No password and no employee
+  token reaches the agent. The write is recorded
   as an audit record (structured logging, not verified evidence), and optimistic concurrency
-  (`ETag` / `If-Match`) is a production gate. Until the login and token work exists, there is no
-  identity to delegate, so none of this can be wired up (see
-  [project-status.md](../project-status.md)).
+  (`ETag` / `If-Match`) is a production gate. The login (Release 1) and the grant API (Release 2)
+  must exist first, so none of this can be wired up until then (see [roadmap.md](../roadmap.md)).
 
 ## Known gaps
 

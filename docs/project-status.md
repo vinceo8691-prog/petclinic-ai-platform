@@ -1,8 +1,10 @@
 # Project Status
 
-**Week of 2026-10-12 to 2026-10-18**, updated 2026-10-14 (Wednesday). Update this file at the
+**Week of 2026-10-26 to 2026-11-01**, updated 2026-10-29 (Thursday). Update this file at the
 start of each week and replace the sections below; older weeks stay in git history. The
-previous week (2026-10-05 to 2026-10-11) is summarised under "Where we are".
+earlier weeks are summarised under "Where we are". Release 1 is not bound to dates (owner, 2026-11-13); dates are
+revisited after it ships ([roadmap.md](roadmap.md)). ⚠️ The week heading above and the notes below were last
+refreshed on 2026-10-29 and are stale; a full weekly refresh is still to do.
 
 > ⚠️ **Assumptions to confirm** are marked with ⚠️. The week boundaries (Monday to Sunday) are
 > my assumption, not a decision. PR numbers are GitHub's own; the PCXXX prefix is our title
@@ -10,8 +12,8 @@ previous week (2026-10-05 to 2026-10-11) is summarised under "Where we are".
 
 ## Where we are
 
-`main` is at PR #22 and has everything below. PC008, PC009 and PC010 were merged on 2026-10-12,
-PC011 to PC013 on 2026-10-14.
+`main` is at PR #24 and has everything below. PC008, PC009 and PC010 were merged on 2026-10-12,
+PC011 to PC013 on 2026-10-14, PC014 and PC017 (docs only) in the following two weeks.
 
 | PR | Title prefix | What it delivered | Merged |
 |---|---|---|---|
@@ -22,12 +24,14 @@ PC011 to PC013 on 2026-10-14.
 | #14 | PC006 | ADR-0007, ADR-0002 pointer, five Mermaid UML diagrams, performance document; `system-overview.md` moved to `docs/architecture/` | 2026-10-11 |
 | #15 | PC007 | Tooltip on the owners Name sort button; ADR-0007 accepted | 2026-10-11 |
 | #16 | PC005 | Owner delete fix: `Pet.type` no longer cascades; `PetTypeRepositoryImpl.delete` dropped a dead `em.remove` | 2026-10-11 |
-| #17 | PC009 | ADR-0007 amendments, ADR-0008 (Proposed), ADR-0009 (Placeholder), docs consistency pass | 2026-10-12 |
+| #17 | PC009 | ADR-0007 amendments, ADR-0008 (Proposed), ADR-0009 (a placeholder then; accepted 2026-10-29), docs consistency pass | 2026-10-12 |
 | #18 | PC010 | `openapi.yml` says 204 No Content (no body) for the six `PUT` and six `DELETE` endpoints; controllers return `ResponseEntity<Void>` | 2026-10-12 |
 | #19 | PC008 | TypeScript API types generated from `openapi.yml` (`schema.d.ts`) with a CI freshness check; five `POST` specs corrected from `200` to `201` | 2026-10-12 |
 | #20 | PC011 | Full-workflow screen analysis merged into `docs/ui/` (14 screens, build order); decisions A to H | 2026-10-14 |
 | #21 | PC012 | Data-constraint failures answer `409` instead of `404`; `409` documented on all 21 write operations (decision F, backend half) | 2026-10-14 |
 | #22 | PC013 | Server `detail` and field messages in the owner form; `describeWriteError` for 401 and 403 on writes (decision F, UI half) | 2026-10-14 |
+| #23 | PC014 | Pet type usage counts for the delete confirmation (decision H, backend half): `PetTypeWithCounts` on `GET /pettypes` | merged (before PC017) |
+| #24 | PC017 | Identity spike findings recorded in `docs/spikes/identity-spike.md` (docs only; the spike code stays on branch `feature/PC016_identity_spike`, tag `spike/identity-v1`) | 2026-10-28 |
 
 Also already on `main` before the PC numbering: the `ROLE_ADMIN` hierarchy (ADR-0006) and the
 fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
@@ -38,13 +42,12 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   screens, is in the four UI docs. Decided:
   A (Edit pet and Edit visit prefill from the cached owner), B (Specialties and Pet types are one
   list page each with an inline form), C (Pet types include Delete now, with a count-based
-  confirmation), D (Add user waits for login), E (every delete dialog states what else goes), F (write errors show the server's `detail`),
+  confirmation), D (Add user waited for login; dropped 2026-10-29 because users are administered in Cognito), E (every delete dialog states what else goes), F (write errors show the server's `detail`),
   G (pet and visit actions are icons on each pet card and buttons in the Pets heading row) and H
   (pet type counts come from a separate `PetTypeWithCounts` schema on `GET /pettypes`, and pet and
   visit writes invalidate `['pet-types']`). H's backend half is PC014, below; its invalidation
   lands with the pet and visit write screens. See `docs/ui/screen-inventory.md`.
-- **PC014, pet type usage counts (decision H, backend; branch `feature/PC014_pet_count_usage`,
-  uncommitted, awaiting review).** `GET /pettypes` and `GET /pettypes/{petTypeId}` return a new
+- **PC014, pet type usage counts (decision H, backend; merged as #23).** `GET /pettypes` and `GET /pettypes/{petTypeId}` return a new
   `PetTypeWithCounts` schema (`petCount`, `visitCount`); `POST` and `PUT` keep `PetType`. One
   grouped JPQL count query (`PetTypeRepository.findAllWithCounts` and `findWithCountsById`), a
   `PetTypeWithCounts` record, service and mapper methods. Tests: 238 backend (was 232), 134 UI,
@@ -52,11 +55,30 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   visits, a new type 0 and 0, unknown id 404). `schema.d.ts` regenerated and `PetTypeWithCounts`
   aliased in `types.ts`. No UI screen uses it yet (the Pet types screen is later), and the
   `['pet-types']` invalidation lands with the pet and visit write screens.
+- **Release planning set (committed on the pet screens branch `feature/PC015_UIPetScreens_release_docs`, not yet
+  merged; the Add pet UI changes on that branch are still uncommitted):** [roadmap.md](roadmap.md) (the owner's five
+  releases, `v0.1.0` to `v0.4.0` and `v1.0.0`, in 19 planned weeks that are an ordering and not a schedule, each with its acceptance test and criteria),
+  [backlog.md](backlog.md) (Must, Should, Could, Later, by release), [ADR-0010](adr/0010-aws-deployment-architecture.md)
+  (AWS hosting for Release 1, Proposed), [releasing.md](releasing.md) (versioning, tags, GitHub Releases), a root
+  `CHANGELOG.md` and a portfolio `README.md` with screenshots. Decided 2026-10-24: one platform version, backlog
+  in a file. **Found 2026-10-25: AWS App Runner, the release plan's backend candidate, is closed to new
+  customers; ECS Express Mode replaces it in ADR-0010.** Decided 2026-10-25: Amplify Hosting for
+  Release 1 then the UI (only) on S3 and CloudFront from Releases 4 and 5, with API routing a separate decision
+  after Releases 1 to 3 (B-081); Release 2 has one owner lookup tool with conditions (B-019); region `us-east-1`, the delegation grant added to
+  Release 2, the agent service is `petclinic-ai-agent`. Since then (2026-10-26 to 2026-10-29): Release 1 was to start
+  2026-11-02 (missed; since 2026-11-13 it has no target date and dates are revisited after it ships); the environment runs on demand with a 50 USD monthly ceiling; Apache 2.0
+  license; Terraform for infrastructure as code ([ADR-0016](adr/0016-provision-aws-with-terraform.md), accepted 2026-11-02, replacing
+  the earlier CDK choice in ADR-0013); the UI-hosting move in
+  [ADR-0015](adr/0015-host-the-ui-on-amplify-then-cloudfront-and-s3.md); the RAG corpus definition in
+  [knowledge/README.md](knowledge/README.md); and **ADR-0009 (Cognito login) and ADR-0007 amendment 9 (delegation
+  by grant) accepted 2026-10-29**. The agent's first operation stays `UPDATE_OWNER_TELEPHONE` (ADR-0007,
+  confirmed 2026-10-25).
 - `petclinic-ai-agent` is still scaffolding only; the assistant in the UI is a stub panel.
 
-## Completed this week
+## Completed recently
 
-Merged:
+Merged (two weeks ago; the week of 2026-10-26 added the release planning set, the identity spike and the
+ADR decisions described under "Open or planned work" and "Security"):
 
 - **PC008 (PR #19)** and **PC010 (PR #18):** described in the table above.
 - **PC011 to PC013 (PRs #20 to #22):** the screen analysis and decisions A to H, the `409` for
@@ -73,8 +95,8 @@ PC009 (PR #17, docs only) delivered:
   exchange so the agent never holds a write-capable token (8).
 - **ADR-0008** (Proposed): security failures answer 401 or 403 as `ProblemDetail`, through one
   path. The 500 defect itself was fixed on 2026-10-05.
-- **ADR-0009** (Placeholder): the login and authentication mechanism, with its open
-  questions, so the login screen stays on the radar.
+- **ADR-0009** (a placeholder then; rewritten and **accepted 2026-10-29**): the login and
+  authentication mechanism.
 - **A consistency pass over all docs**, including correcting ADR-0006's stale "not fixed" note.
 
 PC008 (PR #19) was checked at 231 backend tests and 113 UI tests, with lint and build green.
@@ -96,12 +118,11 @@ In the order we agreed, one branch at a time, each merged and approved before th
       screens (Add pet and Edit pet on one shared form, Add and Edit visit, Delete pet and visit),
       then the Vets list, the catalogs and vet admin.
    3. Connect the screens to the API.
-   4. **Login page and its own ADR ([ADR-0009](adr/0009-login-and-authentication-mechanism.md),
-      a placeholder listing the open questions)**, once the UI screens exist. This is the
-      prerequisite for enabling security outside local development and for the agent flow,
-      because ADR-0007 (amendments 1 and 8) requires a token mechanism in which the UI
-      obtains a delegated read-only token for the agent, and rules out passing passwords or
-      the employee's own token through the agent.
+   4. **Login ([ADR-0009](adr/0009-login-and-authentication-mechanism.md), accepted 2026-10-29)**, built in
+      Release 1 (from 2026-11-02): Amazon Cognito's hosted login. This is the prerequisite for enabling
+      security outside local development and for the agent flow, because ADR-0007 (amendments 1, 8 and 9)
+      requires a delegation mechanism (a short-lived grant that the UI creates) and rules out passing
+      passwords or the employee's own token through the agent.
    5. Build the AI agent with its features, evals and guardrails, in the three stages in
       ADR-0007: read-only first, then one AI-proposed write (`UPDATE_OWNER_TELEPHONE`), then
       stronger approval guarantees only if needed.
@@ -109,19 +130,17 @@ In the order we agreed, one branch at a time, each merged and approved before th
 
 ## Blockers and risks
 
-- **No login flow is designed.** Security is off by default and the UI sends no credentials.
-  This blocks any non-local deployment and needs its own ADR, tracked as the ADR-0009
-  placeholder. It is planned for after the UI
-  screens are built (see the planned flow above). ADR-0007 (amendment 1) requires a token
-  mechanism and rules out forwarding passwords through the agent; the login and token ADR must
-  decide the issuer, claims and lifetimes, and where the browser holds the token (memory only,
-  never `localStorage`).
-- **Not production-ready, by design (ADR-0007 gates).** Three things must exist before the
+- **Login is designed but not built.** Security is off by default and the UI sends no credentials.
+  This blocks any non-local deployment. The design is [ADR-0009](adr/0009-login-and-authentication-mechanism.md)
+  (Cognito hosted login, PKCE, a 15-minute access token held in memory, no refresh token, fail closed in every
+  deployed environment), built in Release 1. ADR-0008 (the 401/403 contract) stays Proposed until its status codes
+  and two unmeasured 401-body assumptions are settled at implementation.
+- **Not production-ready, by design (ADR-0007 gates).** Four things must exist before the
   system is called production-ready: token-based authentication with delegation (no raw
   credentials through the agent), optimistic concurrency (`@Version`, `ETag` / `If-Match`) on every
-  updatable resource, and either independently verifiable approval records or wording that does
-  not oversell the audit log. Today none of the three exists; the demo fallbacks are documented as
-  fallbacks.
+  updatable resource, nothing relying on the stage-2 fallbacks, and either independently verifiable approval
+  records or wording that does not oversell the audit log. Today none of them exists; the demo fallbacks are
+  documented as fallbacks.
 - **No JDK on the shell `PATH`.** Backend builds from the terminal need `JAVA_HOME` set (a JDK
   is at `C:\Users\vince\.jdks\openjdk-25.0.2`). IntelliJ is unaffected.
 - **Known and accepted:** the paged owners query loads each owner's pets separately (about 21
@@ -136,6 +155,9 @@ In the order we agreed, one branch at a time, each merged and approved before th
 **Process**
 - Work in small branches, merged one at a time. Branch order: owner UI, owner details, last-name
   sort, owner delete fix (decided 2026-10-08).
+- Releases: one platform version for the three applications, tagged `vX.Y.Z` on `main` with a GitHub Release
+  and a changelog entry; five releases with acceptance tests are in [roadmap.md](roadmap.md), the procedure in
+  [releasing.md](releasing.md) (decided 2026-10-24; the five-release plan arrived 2026-10-25).
 - PR titles start with `PCXXX`, a three-digit number counting up from PC001, followed by text you
   supply (2026-10-08).
 - Every PR gets an AI review comment before the merge (decided 2026-10-09). It is a comment, not
@@ -173,24 +195,29 @@ In the order we agreed, one branch at a time, each merged and approved before th
 **Security**
 - `ROLE_ADMIN` outranks `OWNER_ADMIN` and `VET_ADMIN` (ADR-0006).
 - Denied authorization returns 403, not 500.
-- ADR-0007 (Accepted 2026-10-11; on `main` since PR #14; **amended 2026-10-11 in PC009, eight
-  amendments**): the agent acts as the requesting employee, can only read, and never writes. No
-  raw credentials pass through the agent; the UI exchanges the employee's token for an
-  attenuated, read-only delegated token and gives only that to the agent, so the agent never
-  holds a token that could write. A proposal is a closed contract with one shared schema and
+- ADR-0007 (Accepted 2026-10-11; on `main` since PR #14; amended in PC009 and again on 2026-10-26 with
+  **amendment 9, accepted 2026-10-29**): the agent acts as the requesting employee, can only read, and
+  never writes. No raw credentials pass through the agent; the UI asks the API for a short-lived,
+  read-only delegation grant (one per conversation) and gives the agent only its opaque handle, so the
+  agent never holds a token that could write. (Amazon Cognito has no token exchange, so a grant replaces the
+  earlier delegated token.) A proposal is a closed contract with one shared schema and
   contract tests (one operation to start); the UI executes confirmed writes; optimistic
   concurrency is a production gate; the audit event is structured logging and is audit
   information, not verified evidence; server-side approval records have two independent
   triggers. These are designs for the agent and security milestones, not implemented now.
-- ADR-0008 (Proposed, PC009): security failures answer 401 or 403 as `ProblemDetail` through one
+- ADR-0009 (Accepted 2026-10-29): employees sign in with Amazon Cognito (hosted login, PKCE); the backend
+  validates the tokens and fails closed in every deployed environment; no Add user screen.
+- ADR-0008 (Proposed, PC009; amended 2026-10-26): security failures answer 401 or 403 as `ProblemDetail` through one
   path. The 500-for-denied-`@PreAuthorize` bug itself was already fixed on 2026-10-05.
 - Never put credentials in `VITE_*` variables; owner data is held in memory only; only the
   assistant's open/closed preference is stored in `localStorage`.
 
 ## Backlog
 
-Items with no date yet. **Copy this section forward each week; do not replace it.** If it grows
-past about ten items, move it to GitHub Issues and link them here.
+Items with no date yet. **Copy this section forward each week; do not replace it.** The prioritized
+backlog, with each item tied to a release, is now [backlog.md](backlog.md); the entries below are the
+detailed notes behind some of those items (and the history of ones already done). New work is added to
+backlog.md first.
 
 - **Dependabot config and workflows moved to the repo root** (done in PC003, merged).
   They had sat in `spring-petclinic-rest/.github/`, which GitHub does not read. Dependabot PRs #1

@@ -28,10 +28,10 @@ Frontend:
 - TypeScript
 
 Infrastructure:
-- AWS
-- ECS/Fargate
+- AWS (region us-east-1)
+- ECS/Fargate (ECS Express Mode for the first releases)
 - RDS
-- CloudFront/S3
+- CloudFront/S3 (the UI uses Amplify Hosting in Releases 1 to 3, then moves here; see docs/adr/0010-aws-deployment-architecture.md)
 - Secrets Manager
 - Parameter Store
 - CloudWatch

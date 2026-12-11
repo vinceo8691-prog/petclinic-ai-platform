@@ -36,7 +36,7 @@ describe('EditOwnerPage', () => {
     const city = await screen.findByLabelText('City')
     await userEvent.clear(city)
     await userEvent.type(city, '  Verona ')
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByRole('heading', { name: 'George Franklin' })).toBeInTheDocument()
     const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')!
@@ -55,7 +55,7 @@ describe('EditOwnerPage', () => {
     renderApp('/owners/1/edit')
 
     await userEvent.clear(await screen.findByLabelText('Last name'))
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Last name is required.')
     expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false)
@@ -65,7 +65,7 @@ describe('EditOwnerPage', () => {
     mockApi({ 'PUT /petclinic/api/owners/1': () => jsonResponse({ detail: 'Telephone is taken' }, 400) })
     renderApp('/owners/1/edit')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Save changes' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Save' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Telephone is taken')
     expect(screen.getByLabelText('Last name')).toHaveValue('Franklin')
@@ -92,7 +92,7 @@ describe('EditOwnerPage', () => {
     })
     renderApp('/owners/1/edit')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Save changes' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('Some fields were not accepted. Please fix them below.')).toBeInTheDocument()
     expect(screen.getByLabelText('Address')).toHaveAccessibleDescription('Address must not be blank.')
@@ -103,7 +103,7 @@ describe('EditOwnerPage', () => {
     mockApi({ 'PUT /petclinic/api/owners/1': () => jsonResponse({ detail: 'Access Denied' }, 403) })
     renderApp('/owners/1/edit')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Save changes' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Save' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent("You don't have permission to make this change.")
   })

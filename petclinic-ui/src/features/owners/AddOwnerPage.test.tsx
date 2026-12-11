@@ -28,7 +28,7 @@ describe('AddOwnerPage', () => {
     await userEvent.tab()
     expect(screen.getByLabelText('First name')).toHaveAttribute('aria-invalid', 'false')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     const input = screen.getByLabelText('First name')
     expect(input).toHaveAttribute('aria-invalid', 'true')
@@ -51,7 +51,7 @@ describe('AddOwnerPage', () => {
       await userEvent.clear(field)
       await userEvent.type(field, telephone)
 
-      await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
       expect(field).toHaveAttribute('aria-invalid', 'true')
       expect(field).toHaveAccessibleDescription(/Telephone must be exactly 10 digits/)
@@ -70,7 +70,7 @@ describe('AddOwnerPage', () => {
     vi.stubGlobal('fetch', fetchMock)
     renderApp('/owners/new')
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     const summary = await screen.findByText('Please fix the following:')
     expect(summary.closest('[role="alert"]')).toHaveFocus()
@@ -87,7 +87,7 @@ describe('AddOwnerPage', () => {
     renderApp('/owners/new')
 
     await fillValid()
-    await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByRole('heading', { name: 'Maria Lopez' })).toBeInTheDocument()
     const [url, init] = fetchMock.mock.calls[0]
@@ -106,11 +106,11 @@ describe('AddOwnerPage', () => {
     renderApp('/owners/new')
 
     await fillValid()
-    await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('Telephone already in use')).toBeInTheDocument()
     expect(screen.getByLabelText('First name')).toHaveValue('Maria')
-    expect(screen.getByRole('button', { name: 'Save owner' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   })
 
   describe('when the server rejects fields', () => {
@@ -131,7 +131,7 @@ describe('AddOwnerPage', () => {
       renderApp('/owners/new')
       await fillValid()
 
-      await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
       const summary = await screen.findByText('Some fields were not accepted. Please fix them below.')
       expect(summary.closest('[role="alert"]')).toHaveFocus()
@@ -149,7 +149,7 @@ describe('AddOwnerPage', () => {
       vi.stubGlobal('fetch', vi.fn<typeof fetch>(() => jsonResponse(rejection('city', 'Madison', 'must not be blank'), 400)))
       renderApp('/owners/new')
       await fillValid()
-      await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }))
       expect(await screen.findByLabelText('City')).toHaveAccessibleDescription('City must not be blank.')
 
       await userEvent.type(screen.getByLabelText('City'), 'x')
@@ -163,7 +163,7 @@ describe('AddOwnerPage', () => {
       renderApp('/owners/new')
       await fillValid()
 
-      await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
       expect(await screen.findByText('The request contains invalid or missing parameters')).toBeInTheDocument()
       expect(screen.getByText('Could not save owner')).toBeInTheDocument()
@@ -175,7 +175,7 @@ describe('AddOwnerPage', () => {
     renderApp('/owners/new')
     await fillValid()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText("You don't have permission to make this change.")).toBeInTheDocument()
     expect(screen.queryByText("You don't have access to this information.")).not.toBeInTheDocument()
@@ -186,7 +186,7 @@ describe('AddOwnerPage', () => {
     renderApp('/owners/new')
     await fillValid()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save owner' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     expect(await screen.findByText('Owner already exists')).toBeInTheDocument()
   })
