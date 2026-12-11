@@ -1,10 +1,10 @@
 # Project Status
 
-**Week of 2026-10-26 to 2026-11-01**, updated 2026-10-29 (Thursday). Update this file at the
+**Updated 2026-12-11** (the week heading was dropped; see git history for the earlier weekly versions). Update this file at the
 start of each week and replace the sections below; older weeks stay in git history. The
 earlier weeks are summarised under "Where we are". Release 1 is not bound to dates (owner, 2026-11-13); dates are
-revisited after it ships ([roadmap.md](roadmap.md)). ⚠️ The week heading above and the notes below were last
-refreshed on 2026-10-29 and are stale; a full weekly refresh is still to do.
+revisited after it ships ([roadmap.md](roadmap.md)). Sections not touched on 2026-12-11 (the
+security and risk notes) were last reviewed on 2026-10-29.
 
 > ⚠️ **Assumptions to confirm** are marked with ⚠️. The week boundaries (Monday to Sunday) are
 > my assumption, not a decision. PR numbers are GitHub's own; the PCXXX prefix is our title
@@ -12,8 +12,9 @@ refreshed on 2026-10-29 and are stale; a full weekly refresh is still to do.
 
 ## Where we are
 
-`main` is at PR #24 and has everything below. PC008, PC009 and PC010 were merged on 2026-10-12,
-PC011 to PC013 on 2026-10-14, PC014 and PC017 (docs only) in the following two weeks.
+`main` is at PR #40 and has everything below. PC008, PC009 and PC010 were merged on 2026-10-12,
+PC011 to PC013 on 2026-10-14, PC014 and PC017 (docs only) in the following two weeks, and PC015 and
+PC018 on 2026-12-11.
 
 | PR | Title prefix | What it delivered | Merged |
 |---|---|---|---|
@@ -32,6 +33,9 @@ PC011 to PC013 on 2026-10-14, PC014 and PC017 (docs only) in the following two w
 | #22 | PC013 | Server `detail` and field messages in the owner form; `describeWriteError` for 401 and 403 on writes (decision F, UI half) | 2026-10-14 |
 | #23 | PC014 | Pet type usage counts for the delete confirmation (decision H, backend half): `PetTypeWithCounts` on `GET /pettypes` | merged (before PC017) |
 | #24 | PC017 | Identity spike findings recorded in `docs/spikes/identity-spike.md` (docs only; the spike code stays on branch `feature/PC016_identity_spike`, tag `spike/identity-v1`) | 2026-10-28 |
+| #35 | PC015 | Add pet, Edit pet (prefilled from the cached owner, decision A) and Delete pet (dialog states the visit count) on Owner details; pet validation; invalidation of `['owner', id]`, `['owners']` and `['pet-types']` after every pet write; Prettier config; release planning docs, ADR-0016 (Terraform) | 2026-12-11 |
+| #25 to #39 | (Dependabot) | Ten dependency PRs merged (all 12 open security alerts cleared), two closed; see "Backlog" | 2026-12-11 |
+| #40 | PC018 | The UI formatted with Prettier; a "Check formatting" step in `ui-ci.yml`; `endOfLine: auto` for Windows checkouts | 2026-12-11 |
 
 Also already on `main` before the PC numbering: the `ROLE_ADMIN` hierarchy (ADR-0006) and the
 fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
@@ -55,8 +59,7 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   visits, a new type 0 and 0, unknown id 404). `schema.d.ts` regenerated and `PetTypeWithCounts`
   aliased in `types.ts`. No UI screen uses it yet (the Pet types screen is later), and the
   `['pet-types']` invalidation lands with the pet and visit write screens.
-- **Release planning set (committed on the pet screens branch `feature/PC015_UIPetScreens_release_docs`, not yet
-  merged; the Add pet UI changes on that branch are still uncommitted):** [roadmap.md](roadmap.md) (the owner's five
+- **Release planning set (merged with PC015, #35):** [roadmap.md](roadmap.md) (the owner's five
   releases, `v0.1.0` to `v0.4.0` and `v1.0.0`, in 19 planned weeks that are an ordering and not a schedule, each with its acceptance test and criteria),
   [backlog.md](backlog.md) (Must, Should, Could, Later, by release), [ADR-0010](adr/0010-aws-deployment-architecture.md)
   (AWS hosting for Release 1, Proposed), [releasing.md](releasing.md) (versioning, tags, GitHub Releases), a root
@@ -73,6 +76,10 @@ fix that makes a denied `@PreAuthorize` answer 403 instead of 500 (2026-10-05).
   [knowledge/README.md](knowledge/README.md); and **ADR-0009 (Cognito login) and ADR-0007 amendment 9 (delegation
   by grant) accepted 2026-10-29**. The agent's first operation stays `UPDATE_OWNER_TELEPHONE` (ADR-0007,
   confirmed 2026-10-25).
+- **Pet screens (PC015, merged 2026-12-11).** Add, Edit and Delete pet are built; Edit pet finds the pet in the
+  cached owner and calls `PUT /pets/{id}`. Because that endpoint carries no owner, the backend never checks that
+  a pet belongs to the owner in the URL; this is B-053, to be fixed before any AI write tool exists. Still open
+  from that work: the Owners header pill rename (B-003) and visit screens.
 - `petclinic-ai-agent` is still scaffolding only; the assistant in the UI is a stub panel.
 
 ## Completed recently
@@ -114,9 +121,9 @@ In the order we agreed, one branch at a time, each merged and approved before th
    1. List the screens needed to cover the API use cases. Done 2026-10-13: see
       [ui/screen-inventory.md](ui/screen-inventory.md) (14 screens, build order and decisions A to H).
    2. Build the screens one at a time. Write-error handling (decision F) is done (PC012 backend,
-      PC013 UI) and the pet type counts (decision H) are in review as PC014. Next: the front desk
-      screens (Add pet and Edit pet on one shared form, Add and Edit visit, Delete pet and visit),
-      then the Vets list, the catalogs and vet admin.
+      PC013 UI), the pet type counts (decision H) are merged (PC014), and Add, Edit and Delete pet are
+      merged (PC015). Next: Add and Edit visit and Delete visit, then the Vets list, the catalogs and
+      vet admin.
    3. Connect the screens to the API.
    4. **Login ([ADR-0009](adr/0009-login-and-authentication-mechanism.md), accepted 2026-10-29)**, built in
       Release 1 (from 2026-11-02): Amazon Cognito's hosted login. This is the prerequisite for enabling
@@ -280,3 +287,14 @@ backlog.md first.
   `Partial`. A Dependabot bump of `openapi-typescript` will fail the freshness check until
   someone runs `npm run api:generate` and commits the result; that failure is expected.
 - ✅ Dependabot **security updates** were enabled in the GitHub repo settings (2026-10-09).
+- **Dependabot triage, 2026-12-11.** Merged (each after green CI on the combined code): #34 cross-spawn, #25 undici,
+  #31 vite 6.4.5, #36 react-router, #37 minimatch, eslint and typescript-eslint (the security fixes; open alerts
+  went from 12 to 0), then #27 `actions/setup-java` 6, #26 Spring Boot 4.1.2 in the agent and #39 the npm
+  minor and patch group. Closed without merging: #30 (TypeScript 6, a major; B-059) and #32 (the Maven group with
+  Spring Boot 4.2.0 and springdoc 3.2.1; a deliberate upgrade, not a routine bump); #33 was closed by Dependabot
+  itself and replaced by #39. Dependabot ignored most `@dependabot rebase` and ignore commands, so PRs were brought
+  up to date with GitHub's "update branch" and `@dependabot recreate`. The `dependencies` label that
+  `dependabot.yml` names did not exist in the repo (so Dependabot posted a warning on each PR); it was created in PC019.
+- ✅ **UI formatting** (PC015 set up Prettier, PC018 applied it and added the CI check): `.prettierrc` has
+  `singleQuote`, `semi: false`, `printWidth: 120` and `endOfLine: auto`; run `npm run format` before pushing, because
+  `npm run format:check` now fails CI on unformatted files.

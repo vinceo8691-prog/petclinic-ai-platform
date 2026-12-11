@@ -1,6 +1,6 @@
 # Navigation Flow
 
-Status as of 2026-10-14. How users move between the screens in
+Status as of 2026-12-11. How users move between the screens in
 [screen-inventory.md](screen-inventory.md). Screens marked ⚠️ are proposed, not decided.
 
 ## Primary flow (decided)
@@ -36,9 +36,9 @@ Owner details ──[Edit owner]──▶ Edit owner ──(save / Cancel / back
 ```
 
 Edit owner prefills the Add owner form; saving returns to Owner details showing the new values.
-Edit pet works the same way with the Add pet form (planned).
+Edit pet works the same way with the Add pet form (built in PC015).
 
-## Where the pet and visit actions sit (planned, decision G)
+## Where the pet and visit actions sit (decision G; the pet actions are built, the visit actions are planned)
 
 ```
 Owner details

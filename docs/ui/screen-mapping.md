@@ -1,6 +1,6 @@
 # Screen-to-Endpoint Mapping
 
-Status as of 2026-10-14. Records which REST endpoints each screen depends on. Source of
+Status as of 2026-12-11. Records which REST endpoints each screen depends on. Source of
 truth for the endpoints is `spring-petclinic-rest/src/main/resources/openapi.yml`; all
 paths are under `/petclinic/api` (the UI's `VITE_PETCLINIC_API_URL`). Screens marked ⚠️
 are proposed, not decided (the same status as in [screen-inventory.md](screen-inventory.md)).
@@ -17,14 +17,14 @@ Security is off by default.
 | Add owner | `POST /owners` | `addOwner` | Create the owner (201 returns the `Owner`) | OWNER_ADMIN | Built |
 | Owner details | `GET /owners/{ownerId}` | `getOwner` | Owner with pets and visits | OWNER_ADMIN | Built |
 | Owner details | `DELETE /owners/{ownerId}` | `deleteOwner` | Delete action (behind a confirmation dialog) | OWNER_ADMIN | Built |
-| Add pet | `GET /pettypes` | `listPetTypes` | Populate the type select (the counts of `PetTypeWithCounts` are ignored here, decision H) | OWNER_ADMIN or VET_ADMIN | Not started |
-| Add pet | `POST /owners/{ownerId}/pets` | `addPetToOwner` | Create the pet | OWNER_ADMIN | Not started |
+| Add pet | `GET /pettypes` | `listPetTypes` | Populate the type select (the counts of `PetTypeWithCounts` are ignored here, decision H) | OWNER_ADMIN or VET_ADMIN | Built |
+| Add pet | `POST /owners/{ownerId}/pets` | `addPetToOwner` | Create the pet | OWNER_ADMIN | Built |
 | Edit owner | `GET /owners/{ownerId}` | `getOwner` | Prefill the form | OWNER_ADMIN | Built |
 | Edit owner | `PUT /owners/{ownerId}` | `updateOwner` | Save changes | OWNER_ADMIN | Built |
-| Edit pet | `GET /owners/{ownerId}` | `getOwner` | Prefill the form from the cached owner (decision A); `GET /owners/{ownerId}/pets/{petId}` (`getOwnersPet`) is not used | OWNER_ADMIN | Not started |
-| Edit pet | `GET /pettypes` | `listPetTypes` | Populate the type select (counts ignored, as for Add pet) | OWNER_ADMIN or VET_ADMIN | Not started |
-| Edit pet | `PUT /owners/{ownerId}/pets/{petId}` | `updateOwnersPet` | Save changes | OWNER_ADMIN | Not started |
-| Delete pet ⚠️ | `DELETE /pets/{petId}` | `deletePet` | Delete action (confirmation states the visit count) | OWNER_ADMIN | Not started |
+| Edit pet | `GET /owners/{ownerId}` | `getOwner` | Prefill the form from the cached owner (decision A); `GET /owners/{ownerId}/pets/{petId}` (`getOwnersPet`) is not used | OWNER_ADMIN | Built |
+| Edit pet | `GET /pettypes` | `listPetTypes` | Populate the type select (counts ignored, as for Add pet) | OWNER_ADMIN or VET_ADMIN | Built |
+| Edit pet | `PUT /pets/{petId}` | `updatePet` | Save changes. The UI uses this endpoint, not the owner-scoped `PUT /owners/{ownerId}/pets/{petId}` (`updateOwnersPet`), so the pet-belongs-to-owner check is a backend gap (B-053) | OWNER_ADMIN | Built |
+| Delete pet | `DELETE /pets/{petId}` | `deletePet` | Delete action (confirmation states the visit count) | OWNER_ADMIN | Built |
 | Add visit | `GET /owners/{ownerId}` | `getOwner` | Find the pet being visited | OWNER_ADMIN | Not started |
 | Add visit | `POST /owners/{ownerId}/pets/{petId}/visits` | `addVisitToOwner` | Record the visit | OWNER_ADMIN | Not started |
 | Edit visit | `GET /owners/{ownerId}` | `getOwner` | Prefill the form from the cached owner | OWNER_ADMIN | Not started |
@@ -84,7 +84,7 @@ Security is off by default.
   `GET /visits/{id}` and the unpaginated `GET /owners`. The owner flow already reaches that data,
   so a standalone list would only duplicate it. (The write endpoints are used by the planned
   screens above; the operationIds in those rows match `openapi.yml`.)
-- **Cache invalidation per write** (planned; the rule is in [ui-overview.md](ui-overview.md)):
+- **Cache invalidation per write** (built for pet writes in PC015; the rest is planned; the rule is in [ui-overview.md](ui-overview.md)):
   pet or visit writes invalidate `['owner', id]`, `['owners']` and `['pet-types']` (the pet type
   counts, decision H); vet writes `['vets']`; specialty
   writes `['specialties']` and `['vets']` (vets display specialties); pet type writes

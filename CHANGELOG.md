@@ -12,7 +12,7 @@ There are five planned releases (`v0.1.0` to `v0.4.0`, then `v1.0.0`), described
 
 ### In progress
 
-- Release 1, cloud foundation (`v0.1.0`): the Add pet screen (PC015) is the work in progress; login and the
+- Release 1, cloud foundation (`v0.1.0`): the pet screens (Add pet, Edit pet and Delete pet, PC015) are done; login and the
   agent-origin allowlist, Flyway, PostgreSQL, the first AWS deployment, restart and backup procedures and the demo
   are still to come.
 

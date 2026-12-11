@@ -1,6 +1,6 @@
 # UI Overview
 
-Status as of 2026-10-14. `petclinic-ui` has the app shell (header, navigation, assistant
+Status as of 2026-12-11. `petclinic-ui` has the app shell (header, navigation, assistant
 panel preview) and the owner screens: Owners list, Add owner, Owner details (with Delete)
 and Edit owner. This document describes the approach and conventions the Owners page establishes for every
 later screen; keep it current as the UI takes shape.
@@ -126,11 +126,11 @@ the assistant launcher's and the delete dialog's.
 | Radius | 10px controls and buttons, 14px inner panels and cards, 24px for the page card. |
 | Page header | Optional small **eyebrow** pill above the title (the Owners list uses "Clinic administration"; detail and form pages omit it), an icon tile beside the title, an optional subtitle, and actions on the right. The actions wrap below the title on narrow screens. |
 | Buttons | 40px high (44px on touch), 10px radius, 14px/500. `primary` (filled accent, one per view), `secondary` (bordered), `ghost` (text), `danger` (solid red, only for the confirm button of a destructive action). Anything that navigates but looks like a button is a `<Link>` using `buttonClassName`. |
-| Icon actions | Square 40px bordered icon controls (`iconAction`), a link or a button, for compact row and page actions: View (eye) in table rows; Edit (pencil) and Delete (trash, red outline) on Owner details and, planned (decision G), on each pet card. Each has an `aria-label` and a `title` tooltip. |
+| Icon actions | Square 40px bordered icon controls (`iconAction`), a link or a button, for compact row and page actions: View (eye) in table rows; Edit (pencil) and Delete (trash, red outline) on Owner details and on each pet card (decision G, built in PC015). Each has an `aria-label` and a `title` tooltip. |
 | Forms & inputs | Labels above fields, 40px inputs, 1px border, 2px accent focus ring. Helper text under the field. Required-ness stated once ("All fields are required") instead of asterisks. One `TextField` component renders label, input, hint and error; extra props go straight to the `<input>`. |
 | Validation | Inline under the field in red with an icon and plain wording. Errors appear after the first submit attempt and then update live as the user fixes each field (leaving a field does not trigger an error). A failed submit shows a summary (focused, `role="alert"`) whose items link to the fields. Server errors show in an alert above the form and keep the entered values. The client rules mirror the API's; the server stays authoritative. |
 | Tables | Real `<table>` with a hidden caption and `th scope`, inside a bordered rounded card with the pagination footer. Tinted header row, hairline row dividers, 60px rows, hover tint, no zebra striping, no vertical rules. Each row has an initials avatar (decorative), the name as a real link, and a **View** icon link; the whole row is also clickable as a mouse convenience. Pets show as pills (first two, then "+N"). There is no delete in the list. The **Name** header is a sort button: it cycles A to Z, Z to A, then the default order, shows an arrow icon for the applied sort (up = A to Z, down = Z to A), has a tooltip that says what the next click does, carries `aria-sort` on the `th` and a visually hidden hint of what it does next, and works at every width. Only Name sorts. |
-| Detail views | A bordered "Contact" panel (definition list; Address twice as wide as City and Telephone) and a "Pets" section of 240px cards (name and type tag side by side, birth date, visits). Planned (decision G): the Pets heading row carries a right-aligned **Add pet** button; each card has an Edit (pencil) and Delete (trash, red outline) `iconAction` cluster in its top-right corner, the name truncating before it, and each icon's `aria-label` names the pet ("Edit Rosy"). Add visit is a text button in the card's visits area. |
+| Detail views | A bordered "Contact" panel (definition list; Address twice as wide as City and Telephone) and a "Pets" section of 240px cards (name and type tag side by side, birth date, visits). Decision G, built in PC015: the Pets heading row carries a right-aligned **Add pet** button; each card has an Edit (pencil) and Delete (trash, red outline) `iconAction` cluster in its top-right corner, the name truncating before it, and each icon's `aria-label` names the pet ("Edit Rosy"). Add visit is a text button in the card's visits area. |
 | Confirmation dialog | `ConfirmDialog` on the native `<dialog>`: modal, Esc closes it, Cancel is focused first, focus returns to the opener. Used for Delete owner; it names what will be removed, stays open and shows the error if the action fails. |
 | Notices | A one-time confirmation (for example "Deleted owner …") is passed through navigation state and shown at the top of the next screen; it disappears as soon as the user searches or pages. |
 | Icons | Fourteen 16px inline-SVG icons in `components/Icon.tsx` (`currentColor`, 1.5px stroke). Used beside text; icon-only controls carry an `aria-label`. |
@@ -227,7 +227,7 @@ Validation the new forms should mirror (the server stays authoritative):
 
 | Field | Rule |
 |---|---|
-| Pet name | required, at most 30 characters |
+| Pet name | required, at most 30 characters; the form is stricter than the API: letters only, in up to three words separated by a space, hyphen or apostrophe |
 | Pet birth date | required, not in the future, not older than 50 years |
 | Visit description | required, 1 to 255 characters |
 | Visit date | optional (the backend defaults it to today) |
@@ -316,9 +316,9 @@ exists.
   `serverFieldErrors`. A rejected field the form does not have falls back to the server's general
   message above the form. The form rules mirror the API's (including the 10-digit telephone), so a
   server rejection is rarely reached.
-- **Add pet and Add visit** are not built yet, so Owner details shows pets and visits but
-  cannot add them. Their placement is decision G, and the full list of remaining screens is in
-  [screen-inventory.md](screen-inventory.md).
+- **Add visit** is not built yet, so Owner details shows visits but cannot add them. Add pet, Edit pet
+  and Delete pet are built (PC015). The placement of all of them is decision G, and the full list of
+  remaining screens is in [screen-inventory.md](screen-inventory.md).
 - **Performance note:** the paged owners endpoint loads each owner's pets with a separate
   query (eager fetch), about 21 queries per 20-row page. Acceptable at clinic scale; known
   and deliberately left alone for now.
