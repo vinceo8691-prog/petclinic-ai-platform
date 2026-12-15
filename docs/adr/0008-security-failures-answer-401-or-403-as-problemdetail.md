@@ -4,8 +4,8 @@ Date: 2026-10-11
 
 ## Status
 
-Proposed, until the two deferred items under "Assumptions to confirm" are addressed at implementation (owner decision
-2026-10-29). Amended 2026-10-26: the delegation is a grant, not an `act` token
+Accepted on 2026-12-15, when B-005 implemented decisions 1 to 5 and the rows of decision 6 that it owns. The rows that belong to
+the grant work (B-018) stay proposals until that item builds and tests them (see "Assumptions to confirm"). Amended 2026-10-26: the delegation is a grant, not an `act` token
 ([ADR-0007](0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9), so decisions 1, 2 and 5 and the verification list
 name grants, and decision 6 adds the status contract for token and grant failures.
 
@@ -138,13 +138,21 @@ distinction also affects what an attacker can learn about whether a credential w
 
 ## Assumptions to confirm
 
-- The current 401 body is not a `ProblemDetail`; this has not been measured and must be
-  checked when this is implemented (to be revisited at implementation).
-- The status codes in decision 6 (in particular 429 for the grant cap and 503 with `Retry-After` for a grant store failure)
-  are confirmed at implementation, together with how the UI handles each.
+- Measured 2026-12-15 (B-005, `RealHttpStatusTests`, over real HTTP): the 401 and 403 bodies the API now sends are
+  `application/problem+json` with `type`, `title`, `status`, `detail`, `code`, `timestamp` and `schemaValidationErrors`, and 401
+  carries `WWW-Authenticate: Bearer` with no reason. The Spring resource server's default 401 body is not a `ProblemDetail`
+  (ADR-0009); it was replaced from the start, so the default was not separately measured.
+- The status codes in decision 6 that B-005 owns are confirmed (2026-12-15), over real HTTP as well as through `springSecurity()`:
+  a missing, malformed, expired, wrongly signed or wrongly issued token, an ID token and an unknown app client answer 401; a role
+  that lacks permission answers 403; a security exception thrown from a service answers 401 or 403, never 500. The rows that belong
+  to the grant work (B-018) stay proposals until that item builds them: 429 for the grant cap, 503 with `Retry-After` for a grant
+  store failure, the 401 for every unusable handle and the assistant-specific 403. How the UI handles each is decided with B-006.
 - Settled by the owner (2026-10-29): the stable `title` and the two stable codes ("your role lacks permission" and "not
   permitted via the assistant") are accepted as the approach; the exact strings are written in the first implementation pull
   request and then not changed.
+  Written in B-005 (2026-12-15) and now fixed: 401 has `title` "Unauthenticated" and `code` "AUTHENTICATION_REQUIRED"; 403 has
+  `title` "Forbidden" and `code` "ROLE_NOT_PERMITTED" (a role lacks permission). The second 403 code, for "not permitted via the
+  assistant", is written with the grant work (B-018).
 - Settled by the owner (2026-10-29): the cosmetic difference for requests rejected by the servlet firewall (400, or 401
   where the error dispatch rewrites it) is accepted; a custom rejected-request handler is not built.
 - Settled (2026-10-29): there is no login endpoint of ours. Sign-in is Cognito's hosted login, so how login failures are

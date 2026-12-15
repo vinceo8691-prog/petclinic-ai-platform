@@ -64,19 +64,16 @@ Boundary crossings that need a control:
 | 4 | Agent to the model | Over the public Bedrock endpoint with the task's IAM role (no stored model key); prompts must not contain more data than the task needs. A VPC interface endpoint is the costed alternative (ADR-0010) |
 | 5 | API to database | Security group allows only the API tasks; database credentials from Secrets Manager |
 
-## Authentication (built, off by default; token validation is the target)
+## Authentication (built, off by default)
 
 - `petclinic.security.enable=false` (the default) activates `DisableSecurityConfig`, which permits
   every request unauthenticated. **Anything deployed must not run this way:** the target inverts the
   default (security is on unless the explicit `local` profile turns it off), and a deployed profile refuses
   to start without valid authentication settings ([ADR-0009](../../adr/0009-login-and-authentication-mechanism.md)).
-- `true` activates `BasicAuthenticationConfig`: HTTP Basic, BCrypt hashes, users and roles read
-  from the `users` and `roles` tables by JDBC. CSRF is disabled; with Cognito tokens sent only in the
-  `Authorization` header and never in a cookie, CSRF is not a risk, and the risk moves to XSS (ADR-0009). Basic
-  stays available only for the `local` profile and tests.
-- **Target (ADR-0009, accepted):** the API is a resource server for Amazon Cognito access tokens (signature,
-  issuer, `token_use`, and `client_id` checked; Cognito groups map to the three roles). The employee token lasts
-  15 minutes, is held in memory only, and no refresh token is kept. TLS terminates at the load balancer and Amplify.
+- `true` activates `JwtAuthenticationConfig` (B-005, built): an OAuth 2 resource server. The `Authorization: Bearer` access token is checked (signature against the pool keys, issuer, expiry with 30 s of skew, `token_use=access`, `client_id` equal to the SPA client) and Cognito groups map to the three roles. Failures answer 401 or 403 as `ProblemDetail` through `SecurityFailureHandler` (ADR-0008). There is no HTTP Basic and no password of our own. CSRF is disabled; with Cognito tokens sent only in the
+  `Authorization` header and never in a cookie, CSRF is not a risk, and the risk moves to XSS (ADR-0009).
+- **Also decided (ADR-0009, accepted), not yet built:** the employee token lasts
+  15 minutes, is held in memory only, and no refresh token is kept (B-006). TLS terminates at the load balancer and Amplify.
 
 ## RBAC (built)
 

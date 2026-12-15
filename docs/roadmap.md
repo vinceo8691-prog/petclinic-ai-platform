@@ -247,8 +247,8 @@ weeks 1 and 2.
    **fail-closed** requirement for deployed environments and the test-only token facility. It is paired with
    [ADR-0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9 (delegation by a backend-controlled grant,
    because Cognito offers no RFC 8693 token exchange; the owner chose this "Option 1b" on 2026-10-26), **accepted 2026-10-29**
-   too. ADR-0008's status contract stays Proposed until its status codes and 401-body assumptions are settled when
-   the 401/403 handlers are built in this release.
+   too. ADR-0008 was accepted on 2026-12-15 (B-005); the grant rows of its status contract are settled when
+   the grant work (B-018) is built.
 4. **Deployment security**: network exposure, secrets, CI to AWS authentication, CORS, TLS (also in ADR-0010).
 
 ---
@@ -594,7 +594,7 @@ Numbers are assigned when each record is written, in order; the numbers shown ar
 | ADR | Subject | Needed before | Status |
 |---|---|---|---|
 | [0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9 (was "amendment A") | Delegation by a backend-controlled grant instead of an `act` token (Option 1b, owner decision 2026-10-26); agent-origin requests limited to a default-deny allowlist (tightens decision 6); Cognito from the first deployed release; the machine credential; the rule that clinic records are never embedded (decision 7) | **Release 1** ceiling work (B-018), with ADR-0009 | Accepted 2026-10-29 (drafted 2026-10-26); the endpoint paths are confirmed at the start of Release 2 |
-| [0008](adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail, with the status contract for tokens and grants | Release 1 login work | Proposed; amended 2026-10-26; stays Proposed until its status codes and 401-body assumptions are settled, then accepted in Release 1 |
+| [0008](adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail, with the status contract for tokens and grants | Release 1 login work | Accepted 2026-12-15 (B-005); amended 2026-10-26; the grant rows of the contract stay proposals until B-018 |
 | [0009](adr/0009-login-and-authentication-mechanism.md) | Employee authentication with Cognito, hosted login and PKCE, tokens in memory, fail closed, CSRF versus XSS, the test-token facility | **Release 1, first: before any AWS deployment work** (B-004) | Accepted 2026-10-29 (drafted 2026-10-26 from the identity spike); two (!) items checked in implementation |
 | [0010](adr/0010-aws-deployment-architecture.md) | AWS hosting, database lifecycle, deployment security, API routing (section 13) | Release 1 infrastructure work (B-009), **after ADR-0009** | Proposed; spike in weeks 1 to 2 |
 | 0011 | Agent architecture: Spring AI, one bounded agent, tools, bounds, memory, proposal mechanism, guardrails strategy | Release 2 coding | To write |

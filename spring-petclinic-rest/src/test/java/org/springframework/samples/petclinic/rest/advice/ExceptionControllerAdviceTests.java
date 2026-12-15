@@ -13,12 +13,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.samples.petclinic.model.Owner;
 import org.springframework.samples.petclinic.rest.dto.ValidationMessageDto;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Unit tests for the 400 mappings in {@link ExceptionControllerAdvice}. The end-to-end behavior for request
@@ -100,10 +104,24 @@ class ExceptionControllerAdviceTests {
     }
 
     @Test
-    void theGeneralHandlerStillAnswers500ForAnUnexpectedError() {
+    void theGeneralHandlerStillAnswers500ForAnUnexpectedError() throws Exception {
         ResponseEntity<ProblemDetail> response = advice.handleGeneralException(new IllegalStateException("boom"), request);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
         assertThat(response.getBody().getDetail()).doesNotContain("boom");
+    }
+
+    @Test
+    void theGeneralHandlerRethrowsAnAccessDeniedExceptionSoSpringSecurityAnswers403() {
+        AccessDeniedException denied = new AccessDeniedException("denied");
+
+        assertThatThrownBy(() -> advice.handleGeneralException(denied, request)).isSameAs(denied);
+    }
+
+    @Test
+    void theGeneralHandlerRethrowsAnAuthenticationExceptionSoSpringSecurityAnswers401() {
+        AuthenticationException notAuthenticated = new AuthenticationCredentialsNotFoundException("none");
+
+        assertThatThrownBy(() -> advice.handleGeneralException(notAuthenticated, request)).isSameAs(notAuthenticated);
     }
 }

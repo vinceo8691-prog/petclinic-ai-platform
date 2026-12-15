@@ -102,13 +102,11 @@ methods of both API versions (36 across 9 controllers, e.g. `hasRole(@roles.OWNE
 enforcement is **off by default** — `petclinic.security.enable=false` in
 `application.properties` activates `DisableSecurityConfig`, which permits all
 requests unauthenticated. Setting that property to `true` switches to
-`BasicAuthenticationConfig`: HTTP Basic auth backed by `users`/`roles` tables
-queried directly via JDBC (not through the JPA `User`/`Role` entities). A denied check
-answers 403 (see [authorization-denied-status-code.md](authorization-denied-status-code.md)).
-How the AI agent is authorized, and what changes when authentication moves to tokens, is
-decided in [ADR-0007](../adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) and
-[ADR-0008](../adr/0008-security-failures-answer-401-or-403-as-problemdetail.md); neither is
-implemented yet.
+`JwtAuthenticationConfig` (B-005): an OAuth 2 resource server that validates Amazon Cognito access tokens and maps their groups to roles
+(there is no HTTP Basic and no password of our own). A denied check
+answers 403 and a missing or invalid token answers 401, both as `application/problem+json` through one handler (`SecurityFailureHandler`, [ADR-0008](../adr/0008-security-failures-answer-401-or-403-as-problemdetail.md); see also [authorization-denied-status-code.md](authorization-denied-status-code.md)).
+How the AI agent is authorized is decided in [ADR-0007](../adr/0007-ai-agent-acts-on-behalf-of-the-employee.md)
+and is not implemented yet (B-018); the secure-by-default startup guard is B-086.
 
 ### Persistence
 

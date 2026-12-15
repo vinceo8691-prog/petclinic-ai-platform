@@ -219,12 +219,15 @@ mvn clean install
 ## Security configuration
 In its default configuration, Petclinic doesn't have authentication and authorization enabled.
 
-### Basic Authentication
-In order to use the basic authentication functionality, turn in on from the `application.properties` file
+### Token authentication (Amazon Cognito)
+Authentication is off by default (local development). To turn it on, set the following in `application.properties`, with your Cognito user pool issuer and the app client id of the React application (both are public values, not secrets):
 ```properties
 petclinic.security.enable=true
+petclinic.security.issuer-uri=https://cognito-idp.us-east-1.amazonaws.com/<pool id>
+petclinic.security.spa-client-id=<app client id>
 ```
-This will secure all APIs and in order to access them, basic authentication is required.
+This secures all APIs except `/actuator/health`. A request must carry a Cognito **access token** in the `Authorization: Bearer <token>` header. The API checks the token's signature against the pool's keys, its issuer, its expiry (30 seconds of clock skew allowed), that it is an access token (not an ID token), and that it was issued to the configured app client. There is no HTTP Basic login and no password of our own. With a blank issuer or client id, no token is accepted. A missing or invalid token answers `401` (with `WWW-Authenticate: Bearer`), and a valid token without the needed role answers `403`; both bodies are `application/problem+json` with a stable `title` and `code` ([ADR-0008](../docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md)).
+The token's Cognito groups map to roles: group `ADMIN` becomes `ROLE_ADMIN`, `OWNER_ADMIN` becomes `ROLE_OWNER_ADMIN`, `VET_ADMIN` becomes `ROLE_VET_ADMIN`. A missing, malformed or unknown group grants nothing.
 Apart from authentication, APIs also require authorization. This is done via roles that a user can have.
 The existing roles are listed below with the corresponding permissions 
 
@@ -232,19 +235,8 @@ The existing roles are listed below with the corresponding permissions
 * `VET_ADMIN`   -> `PetTypeController`, `SpecialityController`, `VetController`
 * `ADMIN`       -> `UserController`
 
-There is an existing user with the username `admin` and password `admin` that has access to all APIs.
- In order to add a new user, please make `POST /api/users` request with the following payload:
-
-```json
-{
-    "username": "secondAdmin",
-    "password": "password",
-    "enabled": true,
-    "roles": [
-    	{ "name" : "OWNER_ADMIN" }
-    ]
-}
-```
+`ADMIN` also includes `OWNER_ADMIN` and `VET_ADMIN` ([ADR-0006](../docs/adr/0006-admin-role-hierarchy.md)). The tests sign their own tokens with a key that exists in the test sources only; they never contact Cognito. The demonstration users that older versions of this file described (`admin`/`admin`) no longer exist as a way in.
+`POST /api/users` and the `users` and `roles` tables still exist for now, but they no longer grant any access: a user added there cannot sign in. They are removed as the last step of the security work (ADR-0009).
 
 ## Working with Petclinic in Eclipse/STS
 

@@ -138,7 +138,7 @@ Significant decisions are recorded as architecture decision records:
 | [0005](docs/adr/0005-split-clinicservice-into-per-aggregate-services.md) | Per-aggregate services | Accepted |
 | [0006](docs/adr/0006-admin-role-hierarchy.md) | An ADMIN role outranks the resource roles | Accepted |
 | [0007](docs/adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) | The agent acts on behalf of the employee and never writes | Accepted (amendment 9 accepted 2026-10-29) |
-| [0008](docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail | Proposed (amended) |
+| [0008](docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail | Accepted 2026-12-15 (amended) |
 | [0009](docs/adr/0009-login-and-authentication-mechanism.md) | Employee login with Amazon Cognito; fail closed | Accepted |
 | [0010](docs/adr/0010-aws-deployment-architecture.md) | AWS hosting for Release 1 (Amplify Hosting, ECS Express Mode, RDS) | Proposed |
 | [0013](docs/adr/0013-provision-aws-with-cdk-typescript.md) | Provision AWS with AWS CDK in TypeScript | Superseded by 0016 |

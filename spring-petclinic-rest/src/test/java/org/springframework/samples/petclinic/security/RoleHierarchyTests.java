@@ -17,23 +17,28 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.web.WebAppConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
 
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Verifies the ROLE_ADMIN > ROLE_OWNER_ADMIN / ROLE_ADMIN > ROLE_VET_ADMIN
- * role hierarchy declared in {@link BasicAuthenticationConfig#roleHierarchy()}.
+ * role hierarchy declared in {@link JwtAuthenticationConfig#roleHierarchy()}.
  * See docs/adr/0006-admin-role-hierarchy.md.
  */
 @SpringBootTest
 @ContextConfiguration(classes = ApplicationTestConfig.class)
 @WebAppConfiguration
 class RoleHierarchyTests {
+
+    @Autowired
+    private WebApplicationContext webApplicationContext;
 
     @Autowired
     private VetRestControllerV1 vetRestControllerV1;
@@ -70,10 +75,14 @@ class RoleHierarchyTests {
     @WithMockUser(roles = "OWNER_ADMIN")
     void ownerAdminIsStillDeniedTheVetAdminGatedEndpoint() throws Exception {
         // Confirms the hierarchy only runs ROLE_ADMIN downwards, not sideways between
-        // the two resource-scoped roles.
-        this.mockMvc.perform(get("/api/vets").accept(MediaType.APPLICATION_JSON_VALUE))
+        // the two resource-scoped roles. The denial is answered by Spring Security's handler (ADR-0008), so this
+        // needs the real filter chain; the standalone MockMvc above has none.
+        MockMvc fullStackMockMvc = MockMvcBuilders.webAppContextSetup(this.webApplicationContext)
+            .apply(springSecurity())
+            .build();
+        fullStackMockMvc.perform(get("/api/vets").accept(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.title").value("AuthorizationDeniedException"));
+            .andExpect(jsonPath("$.title").value("Forbidden"));
     }
 
 }
