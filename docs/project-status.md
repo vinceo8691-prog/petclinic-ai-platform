@@ -119,7 +119,7 @@ In the order we agreed, one branch at a time, each merged and approved before th
    specs to 201 (PR #19): merged.
 4. **Planned flow for the rest of the project ⚠️ (proposed 2026-10-11):**
    1. List the screens needed to cover the API use cases. Done 2026-10-13: see
-      [ui/screen-inventory.md](ui/screen-inventory.md) (14 screens, build order and decisions A to H).
+      [ui/screen-inventory.md](ui/screen-inventory.md) (14 screens, build order and decisions A to J; I and J, the Vets list access and the visit date rule, were decided 2026-12-15).
    2. Build the screens one at a time. Write-error handling (decision F) is done (PC012 backend,
       PC013 UI), the pet type counts (decision H) are merged (PC014), and Add, Edit and Delete pet are
       merged (PC015). Next: Add and Edit visit and Delete visit, then the Vets list, the catalogs and

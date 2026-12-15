@@ -230,7 +230,7 @@ Validation the new forms should mirror (the server stays authoritative):
 | Pet name | required, at most 30 characters; the form is stricter than the API: letters only, in up to three words separated by a space, hyphen or apostrophe |
 | Pet birth date | required, not in the future, not older than 50 years |
 | Visit description | required, 1 to 255 characters |
-| Visit date | optional (the backend defaults it to today) |
+| Visit date | required, pre-filled with today, a valid calendar date, not in the future (decision J; the API accepts any date or none) |
 | Vet first and last name | 1 to 30 letters, up to three words; the last name may end in "." |
 | Specialty and pet type name | 1 to 80 characters |
 | Username and password | 1 to 80 characters |
@@ -260,7 +260,7 @@ a screen.
    ids; the check belongs on the backend backlog.
 6. **Deleting a pet deletes its visits** (`CascadeType.ALL`), so the dialog states the visit count.
 7. `GET /vets` requires `VET_ADMIN`, so an owner-only user gets `403` on the Vets list when security
-   is on.
+   is on. This is intended (decision I): the vet directory is for `VET_ADMIN` and `ADMIN` only.
 
 ## Reusable pieces
 

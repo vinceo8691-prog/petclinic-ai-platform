@@ -70,7 +70,7 @@ the user searches or pages.
  Vets list ⚠️ (/vets) — reached from top navigation; Add vet, Edit vet and Delete vet (see below).
 ```
 
-## Planned screens (from the 2026-10-13 analysis; decisions A–H)
+## Planned screens (from the 2026-10-13 analysis; decisions A–J)
 
 ```
 Owner details ─┬──[Add pet]──▶ Add pet ──(save/cancel)──▶ Owner details
