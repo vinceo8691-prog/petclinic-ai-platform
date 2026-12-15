@@ -94,8 +94,8 @@ Security is off by default.
 - **The owner-scoped pet and visit writes do not verify ownership** (they do not check that the pet
   belongs to the owner, or that it exists). The UI always sends consistent ids; the check belongs
   on the backend backlog.
-- ⚠️ `GET /vets` requires `VET_ADMIN`, so an `OWNER_ADMIN`-only user would get `403` on
-  the Vets list when security is on. Worth confirming whether that is intended.
+- `GET /vets` requires `VET_ADMIN`, so an `OWNER_ADMIN`-only user gets `403` on the Vets list when
+  security is on. Intended (decision I, 2026-12-15): the vet directory is for `VET_ADMIN` and `ADMIN` only.
 - ⚠️ Adding a pet loads pet types from the API, so the Add pet screen has two calls and
   must handle either failing independently.
 - **AI agent**: endpoints are unknown until `petclinic-ai-agent` is built. Writes it
