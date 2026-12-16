@@ -273,8 +273,8 @@ exists.
 
 ## Security and authentication
 
-- The REST API has security **disabled by default** (`petclinic.security.enable=false`).
-  When enabled it uses HTTP Basic with roles `OWNER_ADMIN`, `VET_ADMIN` and `ADMIN`
+- The REST API has security **on by default**; the UI is developed against the `local` profile, where it is off.
+  When enabled it takes a Cognito access token (`Authorization: Bearer`), with roles `OWNER_ADMIN`, `VET_ADMIN` and `ADMIN`
   (`ADMIN` outranks the other two, [ADR-0006](../adr/0006-admin-role-hierarchy.md)).
   Owner/pet/visit endpoints require `OWNER_ADMIN`; vet/specialty writes require
   `VET_ADMIN`; pet types are readable by either.

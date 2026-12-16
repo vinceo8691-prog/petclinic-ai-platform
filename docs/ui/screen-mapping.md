@@ -7,7 +7,7 @@ are proposed, not decided (the same status as in [screen-inventory.md](screen-in
 
 **Auth column:** the role required when `petclinic.security.enable=true`. `ADMIN` also
 satisfies `OWNER_ADMIN` and `VET_ADMIN` ([ADR-0006](../adr/0006-admin-role-hierarchy.md)).
-Security is off by default.
+Security is on by default; local development runs the API with the `local` profile, which turns it off.
 
 **Build column:** `Built` means the UI calls it today.
 

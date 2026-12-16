@@ -25,7 +25,7 @@ The backend is complete for the first release. The UI, the AI agent and the AWS 
 ```sh
 git clone https://github.com/vinceo8691-prog/petclinic-ai-platform.git
 cd petclinic-ai-platform
-./mvnw spring-boot:run
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=h2,local"
 ```
 
 ### With Docker
@@ -131,7 +131,7 @@ The repository layer itself is always Spring Data JPA — only the target databa
 ### **Accessing the H2 Console**
 1. **Run the application:**
    ```sh
-   mvn spring-boot:run
+   mvn spring-boot:run "-Dspring-boot.run.profiles=h2,local"
    ```
 2. **Open H2 Console in your browser:**
    - **URL**: http://localhost:9966/petclinic/h2-console
@@ -217,10 +217,10 @@ mvn clean install
 ```
 
 ## Security configuration
-In its default configuration, Petclinic doesn't have authentication and authorization enabled.
+Security is **on by default**: the application refuses to start unless it has the settings below. For local development, the `local` profile turns security off (`"-Dspring-boot.run.profiles=h2,local"`, or `h2,local` as the active profiles of your IDE run configuration). Keep a database profile next to it, and never use `local` in a deployed environment.
 
 ### Token authentication (Amazon Cognito)
-Authentication is off by default (local development). To turn it on, set the following in `application.properties`, with your Cognito user pool issuer and the app client id of the React application (both are public values, not secrets):
+To run secured, set the following (in `application.properties`, or as environment variables), with your Cognito user pool issuer and the app client id of the React application (both are public values, not secrets):
 ```properties
 petclinic.security.enable=true
 petclinic.security.issuer-uri=https://cognito-idp.us-east-1.amazonaws.com/<pool id>

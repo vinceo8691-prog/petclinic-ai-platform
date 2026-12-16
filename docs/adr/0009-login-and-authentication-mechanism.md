@@ -129,6 +129,12 @@ Local development may run with security off, explicitly and documented. **Any de
 7. Tests: startup fails for each missing or invalid setting; an unauthenticated request to the deployed URL returns 401 in the
    post-deployment smoke test (ADR-0010); a CI check proves the deployed configuration cannot disable security.
 
+**Implemented (2026-12-16, B-086).** The default is inverted and only the `local` profile (`application-local.properties`)
+turns security off. One choice is stricter than the wording above (proposed during implementation, for the owner's
+review): the startup guard (`SecurityStartupGuard`) applies whenever `local` is not active, not only under a `deployed`
+profile, so a deployment that forgets its profile is still protected. `local` together with `deployed` is refused.
+Readiness needs no separate check: a failed guard stops startup, and readiness deliberately does not call the key source.
+
 ### 5. Accounts
 
 Users and passwords live in Cognito. Employees are created, disabled and given groups by an administrator in Cognito (a

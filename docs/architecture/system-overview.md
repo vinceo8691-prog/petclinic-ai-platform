@@ -99,14 +99,14 @@ Entities are converted to/from DTOs by MapStruct-generated mappers
 Method-level `@PreAuthorize` annotations are already present on the controller
 methods of both API versions (36 across 9 controllers, e.g. `hasRole(@roles.OWNER_ADMIN)`; roles defined in
 `security/Roles.java`: `ROLE_OWNER_ADMIN`, `ROLE_VET_ADMIN`, `ROLE_ADMIN`), but
-enforcement is **off by default** — `petclinic.security.enable=false` in
-`application.properties` activates `DisableSecurityConfig`, which permits all
-requests unauthenticated. Setting that property to `true` switches to
+enforcement is **on by default** (B-086): only the `local` profile, through
+`application-local.properties`, activates `DisableSecurityConfig`, which permits all
+requests unauthenticated. Every other profile set uses
 `JwtAuthenticationConfig` (B-005): an OAuth 2 resource server that validates Amazon Cognito access tokens and maps their groups to roles
 (there is no HTTP Basic and no password of our own). A denied check
 answers 403 and a missing or invalid token answers 401, both as `application/problem+json` through one handler (`SecurityFailureHandler`, [ADR-0008](../adr/0008-security-failures-answer-401-or-403-as-problemdetail.md); see also [authorization-denied-status-code.md](authorization-denied-status-code.md)).
 How the AI agent is authorized is decided in [ADR-0007](../adr/0007-ai-agent-acts-on-behalf-of-the-employee.md)
-and is not implemented yet (B-018); the secure-by-default startup guard is B-086.
+and is not implemented yet (B-018). `SecurityStartupGuard` refuses to start a secured-off or unconfigured application without `local`.
 
 ### Persistence
 

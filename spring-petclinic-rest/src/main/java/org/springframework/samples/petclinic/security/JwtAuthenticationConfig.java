@@ -20,14 +20,14 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Employee authentication (B-005, ADR-0009): the API is an OAuth 2 resource server that validates Cognito access
- * tokens and maps the token's groups to the three roles. Active when {@code petclinic.security.enable=true}; there is
+ * tokens and maps the token's groups to the three roles. Active unless {@code petclinic.security.enable=false}; there is
  * no other way in (no HTTP Basic, no passwords of our own). Failures answer 401 or 403 through
  * {@link SecurityFailureHandler} (ADR-0008).
  */
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true) // Enable @PreAuthorize method-level security
 @EnableConfigurationProperties(JwtSecurityProperties.class)
-@ConditionalOnProperty(name = "petclinic.security.enable", havingValue = "true")
+@ConditionalOnProperty(name = "petclinic.security.enable", havingValue = "true", matchIfMissing = true)
 public class JwtAuthenticationConfig {
 
     // ADMIN's name implies it outranks the resource-scoped admin roles, but hasRole()
@@ -57,7 +57,7 @@ public class JwtAuthenticationConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(requests -> requests
-                .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                 .anyRequest().authenticated())
             .exceptionHandling(handling -> handling
                 .authenticationEntryPoint(failureHandler)

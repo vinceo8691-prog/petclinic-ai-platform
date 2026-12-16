@@ -64,12 +64,12 @@ Boundary crossings that need a control:
 | 4 | Agent to the model | Over the public Bedrock endpoint with the task's IAM role (no stored model key); prompts must not contain more data than the task needs. A VPC interface endpoint is the costed alternative (ADR-0010) |
 | 5 | API to database | Security group allows only the API tasks; database credentials from Secrets Manager |
 
-## Authentication (built, off by default)
+## Authentication (built, on by default)
 
-- `petclinic.security.enable=false` (the default) activates `DisableSecurityConfig`, which permits
-  every request unauthenticated. **Anything deployed must not run this way:** the target inverts the
-  default (security is on unless the explicit `local` profile turns it off), and a deployed profile refuses
-  to start without valid authentication settings ([ADR-0009](../../adr/0009-login-and-authentication-mechanism.md)).
+- Only the `local` profile (`petclinic.security.enable=false`) activates `DisableSecurityConfig`, which permits
+  every request unauthenticated. **Anything deployed must not run this way** (B-086, built): security is on by
+  default, and without `local` the application refuses to start if security is off or the issuer or client id
+  is missing or invalid ([ADR-0009](../../adr/0009-login-and-authentication-mechanism.md)).
 - `true` activates `JwtAuthenticationConfig` (B-005, built): an OAuth 2 resource server. The `Authorization: Bearer` access token is checked (signature against the pool keys, issuer, expiry with 30 s of skew, `token_use=access`, `client_id` equal to the SPA client) and Cognito groups map to the three roles. Failures answer 401 or 403 as `ProblemDetail` through `SecurityFailureHandler` (ADR-0008). There is no HTTP Basic and no password of our own. CSRF is disabled; with Cognito tokens sent only in the
   `Authorization` header and never in a cookie, CSRF is not a risk, and the risk moves to XSS (ADR-0009).
 - **Also decided (ADR-0009, accepted), not yet built:** the employee token lasts
