@@ -228,6 +228,8 @@ petclinic.security.spa-client-id=<app client id>
 ```
 This secures all APIs except `/actuator/health`. A request must carry a Cognito **access token** in the `Authorization: Bearer <token>` header. The API checks the token's signature against the pool's keys, its issuer, its expiry (30 seconds of clock skew allowed), that it is an access token (not an ID token), and that it was issued to the configured app client. There is no HTTP Basic login and no password of our own. With a blank issuer or client id, no token is accepted. A missing or invalid token answers `401` (with `WWW-Authenticate: Bearer`), and a valid token without the needed role answers `403`; both bodies are `application/problem+json` with a stable `title` and `code` ([ADR-0008](../docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md)).
 The token's Cognito groups map to roles: group `ADMIN` becomes `ROLE_ADMIN`, `OWNER_ADMIN` becomes `ROLE_OWNER_ADMIN`, `VET_ADMIN` becomes `ROLE_VET_ADMIN`. A missing, malformed or unknown group grants nothing.
+
+The AI agent has its own app client (`petclinic.security.agent-client-id`, optional). Its token carries no authority: every request is refused unless it also sends a grant handle in `X-Agent-Grant`, and then only operations on the server allowlist (empty in this release) are permitted. Grants cannot be created yet, so no handle is usable.
 Apart from authentication, APIs also require authorization. This is done via roles that a user can have.
 The existing roles are listed below with the corresponding permissions 
 

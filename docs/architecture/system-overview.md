@@ -105,8 +105,8 @@ requests unauthenticated. Every other profile set uses
 `JwtAuthenticationConfig` (B-005): an OAuth 2 resource server that validates Amazon Cognito access tokens and maps their groups to roles
 (there is no HTTP Basic and no password of our own). A denied check
 answers 403 and a missing or invalid token answers 401, both as `application/problem+json` through one handler (`SecurityFailureHandler`, [ADR-0008](../adr/0008-security-failures-answer-401-or-403-as-problemdetail.md); see also [authorization-denied-status-code.md](authorization-denied-status-code.md)).
-How the AI agent is authorized is decided in [ADR-0007](../adr/0007-ai-agent-acts-on-behalf-of-the-employee.md)
-and is not implemented yet (B-018). `SecurityStartupGuard` refuses to start a secured-off or unconfigured application without `local`.
+How the AI agent is authorized is decided in [ADR-0007](../adr/0007-ai-agent-acts-on-behalf-of-the-employee.md).
+The API side of it is built (B-018): the agent's token alone has no authority, and with a grant handle (`X-Agent-Grant`) it may only do what both the server allowlist (empty in Release 1) and the grant permit. No grant can be created yet (B-085). `SecurityStartupGuard` refuses to start a secured-off or unconfigured application without `local`.
 
 ### Persistence
 

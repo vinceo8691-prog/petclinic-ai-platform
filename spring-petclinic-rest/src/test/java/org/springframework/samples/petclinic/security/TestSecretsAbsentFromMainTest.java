@@ -32,7 +32,7 @@ class TestSecretsAbsentFromMainTest {
             if (file.toString().endsWith(".properties") || file.toString().endsWith(".yml")) {
                 String content = Files.readString(file, java.nio.charset.StandardCharsets.ISO_8859_1);
                 assertThat(content).as(file.toString()).doesNotContain(TestTokens.ISSUER)
-                    .doesNotContain(TestTokens.SPA_CLIENT);
+                    .doesNotContain(TestTokens.SPA_CLIENT).doesNotContain(TestTokens.AGENT_CLIENT);
             }
         }
     }

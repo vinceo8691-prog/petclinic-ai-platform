@@ -49,6 +49,7 @@ class SecurityStartupGuardTests {
         "h2,          --petclinic.security.issuer-uri=http://issuer.test/pool, issuer-uri must be an https URL",
         "h2,          --petclinic.security.issuer-uri=not a url,   issuer-uri must be an https URL",
         "h2,          --petclinic.security.spa-client-id=,         spa-client-id is missing",
+        "h2,          --petclinic.security.agent-client-id=test-spa-client, must differ from the spa-client-id",
         "'h2,local,deployed', --petclinic.security.enable=false,   cannot both be active"
     })
     void theApplicationRefusesToStart(String profiles, String argument, String expectedProblem) {

@@ -2,11 +2,13 @@ package org.springframework.samples.petclinic.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -28,7 +30,7 @@ import org.springframework.web.context.WebApplicationContext;
 /** A secret that is logged is a secret that leaked: run each kind of request at debug level and search every log line. */
 @SpringBootTest
 @WebAppConfiguration
-@Import(TestJwtConfiguration.class)
+@Import({TestJwtConfiguration.class, AgentTestConfiguration.class})
 class LogLeakageTests {
 
     private static final TestTokens TOKENS = TestJwtConfiguration.TOKENS;
@@ -60,6 +62,15 @@ class LogLeakageTests {
                 mockMvc.perform(get("/api/vets").header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
             }
             mockMvc.perform(get("/api/vets"));
+            // the agent: a usable grant, an operation it may not perform, and a handle that matches nothing
+            String handle = AgentTestConfiguration.GRANTS.insertActive(Set.of("ROLE_VET_ADMIN"),
+                Set.of(AgentTestConfiguration.LIST_VETS));
+            String agentToken = TOKENS.agentToken();
+            for (var request : List.of(get("/api/vets").header("X-Agent-Grant", handle),
+                delete("/api/vets/1").header("X-Agent-Grant", handle),
+                get("/api/vets").header("X-Agent-Grant", "pcg_forged"))) {
+                mockMvc.perform(request.header(HttpHeaders.AUTHORIZATION, "Bearer " + agentToken));
+            }
 
             List<String> lines = appender.list.stream()
                 .map(event -> event.getLoggerName() + " | " + event.getFormattedMessage()
@@ -69,6 +80,9 @@ class LogLeakageTests {
             assertThat(lines.stream().anyMatch(line -> line.contains("Access denied for")))
                 .as("the denied request is logged with its principal").isTrue();
             Map<String, String> secrets = Map.of(
+                "the grant handle", handle,
+                "a handle prefix", "pcg_",
+                "the agent token", agentToken,
                 "the valid token", validToken,
                 "the denied token", deniedToken,
                 "the expired token", expiredToken,

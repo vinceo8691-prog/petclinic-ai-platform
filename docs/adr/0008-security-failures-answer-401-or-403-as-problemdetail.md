@@ -4,8 +4,8 @@ Date: 2026-10-11
 
 ## Status
 
-Accepted on 2026-12-15, when B-005 implemented decisions 1 to 5 and the rows of decision 6 that it owns. The rows that belong to
-the grant work (B-018) stay proposals until that item builds and tests them (see "Assumptions to confirm"). Amended 2026-10-26: the delegation is a grant, not an `act` token
+Accepted on 2026-12-15, when B-005 implemented decisions 1 to 5 and the rows of decision 6 that it owns. The rows for
+the agent ceiling were built and tested by B-018 (2026-12-16); only the grant cap (429, B-085) is still a proposal (see "Assumptions to confirm"). Amended 2026-10-26: the delegation is a grant, not an `act` token
 ([ADR-0007](0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9), so decisions 1, 2 and 5 and the verification list
 name grants, and decision 6 adds the status contract for token and grant failures.
 
@@ -144,15 +144,18 @@ distinction also affects what an attacker can learn about whether a credential w
   (ADR-0009); it was replaced from the start, so the default was not separately measured.
 - The status codes in decision 6 that B-005 owns are confirmed (2026-12-15), over real HTTP as well as through `springSecurity()`:
   a missing, malformed, expired, wrongly signed or wrongly issued token, an ID token and an unknown app client answer 401; a role
-  that lacks permission answers 403; a security exception thrown from a service answers 401 or 403, never 500. The rows that belong
-  to the grant work (B-018) stay proposals until that item builds them: 429 for the grant cap, 503 with `Retry-After` for a grant
-  store failure, the 401 for every unusable handle and the assistant-specific 403. How the UI handles each is decided with B-006.
+  that lacks permission answers 403; a security exception thrown from a service answers 401 or 403, never 500. The rows for the
+  agent were confirmed by B-018 (2026-12-16) with test-inserted grants: 401 for every unusable handle, 403 for the machine token
+  alone and for anything outside the allowlist, 403 for an employee with a handle, and 503 with `Retry-After` when the grant store
+  cannot be read. The 429 for the grant cap stays a proposal until B-085 builds grant creation. How the UI handles each is decided
+  with B-006 and B-085.
 - Settled by the owner (2026-10-29): the stable `title` and the two stable codes ("your role lacks permission" and "not
   permitted via the assistant") are accepted as the approach; the exact strings are written in the first implementation pull
   request and then not changed.
   Written in B-005 (2026-12-15) and now fixed: 401 has `title` "Unauthenticated" and `code` "AUTHENTICATION_REQUIRED"; 403 has
   `title` "Forbidden" and `code` "ROLE_NOT_PERMITTED" (a role lacks permission). The second 403 code, for "not permitted via the
-  assistant", is written with the grant work (B-018).
+  assistant", was written in B-018 (2026-12-16): `NOT_PERMITTED_VIA_ASSISTANT`. A grant that cannot be checked answers 503 with
+  `title` "Service Unavailable", `code` "TEMPORARILY_UNAVAILABLE" and `Retry-After`.
 - Settled by the owner (2026-10-29): the cosmetic difference for requests rejected by the servlet firewall (400, or 401
   where the error dispatch rewrites it) is accepted; a custom rejected-request handler is not built.
 - Settled (2026-10-29): there is no login endpoint of ours. Sign-in is Cognito's hosted login, so how login failures are

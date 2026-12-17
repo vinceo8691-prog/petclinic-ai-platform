@@ -245,6 +245,16 @@ class JwtAuthenticationTests {
         assertUnauthorizedProblem(getWith(VET_ADMIN_ENDPOINT, TOKENS.employeeToken(List.of("ADMIN"))));
     }
 
+    // ------------------------------------------------------------------ the agent, with the production grant store
+
+    @Test
+    void noHandleIsUsableWhileNoGrantStoreExists() throws Exception {
+        this.mockMvc.perform(get(VET_ADMIN_ENDPOINT)
+                .header(HttpHeaders.AUTHORIZATION, bearer(TOKENS.agentToken()))
+                .header("X-Agent-Grant", "pcg_anything"))
+            .andExpect(status().isUnauthorized());
+    }
+
     // ------------------------------------------------------------------ what stays open
 
     @Test

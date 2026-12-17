@@ -29,6 +29,7 @@ final class TestTokens {
     static final String ISSUER = "https://issuer.test/pool";
     /** Matches {@code petclinic.security.spa-client-id} in the same file. */
     static final String SPA_CLIENT = "test-spa-client";
+    static final String AGENT_CLIENT = "test-agent-client";
 
     private final KeyPair keyPair;
     private final NimbusJwtEncoder encoder;
@@ -49,6 +50,12 @@ final class TestTokens {
 
     String employeeToken(List<String> groups) {
         return employeeToken(groups, Map.of());
+    }
+
+    /** A machine token shaped like a client-credentials token: the client is its subject, with no user or groups. */
+    String agentToken() {
+        return employeeToken(null, Map.of("sub", AGENT_CLIENT, "client_id", AGENT_CLIENT,
+            "scope", "petclinic-api/agent.read"));
     }
 
     /** Same claims, signed by a different key (an attacker's). */

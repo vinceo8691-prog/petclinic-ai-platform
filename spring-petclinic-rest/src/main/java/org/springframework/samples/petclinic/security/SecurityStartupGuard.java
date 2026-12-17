@@ -60,6 +60,12 @@ class SecurityStartupGuard implements InitializingBean {
         if (environment.getProperty("petclinic.security.spa-client-id", "").isBlank()) {
             problems.add("petclinic.security.spa-client-id is missing");
         }
+        // The same client for both would turn every employee into the agent, or the agent into an employee.
+        String agentClientId = environment.getProperty("petclinic.security.agent-client-id", "");
+        if (!agentClientId.isBlank()
+            && agentClientId.equals(environment.getProperty("petclinic.security.spa-client-id"))) {
+            problems.add("petclinic.security.agent-client-id must differ from the spa-client-id");
+        }
         return problems;
     }
 

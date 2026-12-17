@@ -16,7 +16,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
  * Maps Cognito groups to the three PetClinic roles. Only the three known group names count; a missing, malformed
  * or unknown group claim yields no roles (fail closed).
  */
-public class CognitoGroupsConverter implements Converter<Jwt, AbstractAuthenticationToken> {
+class CognitoGroupsConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 
     static final String GROUPS_CLAIM = "cognito:groups";
     static final Set<String> KNOWN_GROUPS = Set.of("ADMIN", "OWNER_ADMIN", "VET_ADMIN");

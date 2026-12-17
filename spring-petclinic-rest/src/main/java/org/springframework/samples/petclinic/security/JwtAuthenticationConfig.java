@@ -1,5 +1,8 @@
 package org.springframework.samples.petclinic.security;
 
+import java.time.Clock;
+import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -15,14 +18,16 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Employee authentication (B-005, ADR-0009): the API is an OAuth 2 resource server that validates Cognito access
- * tokens and maps the token's groups to the three roles. Active unless {@code petclinic.security.enable=false}; there is
- * no other way in (no HTTP Basic, no passwords of our own). Failures answer 401 or 403 through
- * {@link SecurityFailureHandler} (ADR-0008).
+ * Authentication (B-005, B-018, ADR-0009): the API is an OAuth 2 resource server that validates Cognito access
+ * tokens. An employee's groups map to the three roles. The agent's machine token carries no authority; with a grant
+ * handle it acts for an employee under the agent-origin ceiling (ADR-0007 decision 6). Active unless
+ * {@code petclinic.security.enable=false}; there is no other way in (no HTTP Basic, no passwords of our own).
+ * Failures are answered through {@link SecurityFailureHandler} (ADR-0008).
  */
 @Configuration
 @EnableMethodSecurity(prePostEnabled = true) // Enable @PreAuthorize method-level security
@@ -43,27 +48,48 @@ public class JwtAuthenticationConfig {
     }
 
     @Bean
-    SecurityFailureHandler securityFailureHandler(JsonMapper jsonMapper) {
-        return new SecurityFailureHandler(jsonMapper);
+    AgentAllowlist agentAllowlist() {
+        return AgentAllowlist.RELEASE_ONE;
     }
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http, SecurityFailureHandler failureHandler) throws Exception {
+    AgentOriginAuthorizationManager agentOriginAuthorizationManager(AgentAllowlist allowlist) {
+        return new AgentOriginAuthorizationManager(allowlist);
+    }
+
+    /** No grant can be created yet, so none is ever found and every handle is unusable. B-085 replaces this. */
+    @Bean
+    GrantStore grantStore() {
+        return handleHash -> Optional.empty();
+    }
+
+    @Bean
+    SecurityFailureHandler securityFailureHandler(JsonMapper jsonMapper, AgentOriginAuthorizationManager ceiling) {
+        return new SecurityFailureHandler(jsonMapper, ceiling);
+    }
+
+    @Bean
+    SecurityFilterChain filterChain(HttpSecurity http, SecurityFailureHandler failureHandler,
+                                    AgentOriginAuthorizationManager agentCeiling, GrantStore grantStore,
+                                    JwtSecurityProperties properties) throws Exception {
         // @formatter:off
         http
             // CSRF protects browser sessions that send a cookie automatically. This API is stateless and reads
-            // the credential only from the Authorization header, which a browser never attaches on its own, so
-            // there is no ambient credential to forge a request with.
+            // credentials only from request headers that a browser never attaches on its own, so there is no
+            // ambient credential to forge a request with.
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(requests -> requests
                 .requestMatchers("/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
-                .anyRequest().authenticated())
+                // Everything else passes the agent-origin ceiling, then method security by role.
+                .anyRequest().access(agentCeiling))
+            .addFilterAfter(new AgentGrantFilter(grantStore, failureHandler, Clock.systemUTC()),
+                BearerTokenAuthenticationFilter.class)
             .exceptionHandling(handling -> handling
                 .authenticationEntryPoint(failureHandler)
                 .accessDeniedHandler(failureHandler))
             .oauth2ResourceServer(server -> server
-                .jwt(jwt -> jwt.jwtAuthenticationConverter(new CognitoGroupsConverter()))
+                .jwt(jwt -> jwt.jwtAuthenticationConverter(new AgentAwareConverter(properties.agentClientId())))
                 .authenticationEntryPoint(failureHandler)
                 .accessDeniedHandler(failureHandler));
         // @formatter:on
@@ -82,8 +108,13 @@ public class JwtAuthenticationConfig {
                 throw new BadJwtException("Authentication is not configured");
             };
         }
+        Set<String> acceptedClientIds = new LinkedHashSet<>();
+        acceptedClientIds.add(properties.spaClientId());
+        if (properties.agentClientId() != null && !properties.agentClientId().isBlank()) {
+            acceptedClientIds.add(properties.agentClientId());
+        }
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(issuer + "/.well-known/jwks.json").build();
-        decoder.setJwtValidator(TokenValidators.accessToken(issuer, Set.of(properties.spaClientId())));
+        decoder.setJwtValidator(TokenValidators.accessToken(issuer, acceptedClientIds));
         return decoder;
     }
 }

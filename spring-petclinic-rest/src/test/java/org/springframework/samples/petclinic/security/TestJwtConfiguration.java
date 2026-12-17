@@ -21,7 +21,7 @@ class TestJwtConfiguration {
     @Primary
     JwtDecoder testJwtDecoder() {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(TOKENS.publicKey()).build();
-        decoder.setJwtValidator(TokenValidators.accessToken(TestTokens.ISSUER, Set.of(TestTokens.SPA_CLIENT)));
+        decoder.setJwtValidator(TokenValidators.accessToken(TestTokens.ISSUER, Set.of(TestTokens.SPA_CLIENT, TestTokens.AGENT_CLIENT)));
         return decoder;
     }
 }
