@@ -140,8 +140,8 @@ In the order we agreed, one branch at a time, each merged and approved before th
 - **Login is designed but not built.** Security is off by default and the UI sends no credentials.
   This blocks any non-local deployment. The design is [ADR-0009](adr/0009-login-and-authentication-mechanism.md)
   (Cognito hosted login, PKCE, a 15-minute access token held in memory, no refresh token, fail closed in every
-  deployed environment), built in Release 1. ADR-0008 (the 401/403 contract) was accepted on 2026-12-15 when B-005 built it; the grant rows of its status contract
-  (B-018) stay proposals until that item is built.
+  deployed environment), built in Release 1. ADR-0008 (the 401/403 contract) was accepted on 2026-12-15 when B-005 built it; its grant rows were confirmed by B-018 on 2026-12-16, and only the 429 for the grant cap
+  stays a proposal until B-085 builds grant creation.
 - **Not production-ready, by design (ADR-0007 gates).** Four things must exist before the
   system is called production-ready: token-based authentication with delegation (no raw
   credentials through the agent), optimistic concurrency (`@Version`, `ETag` / `If-Match`) on every
