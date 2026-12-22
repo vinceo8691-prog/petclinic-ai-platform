@@ -136,6 +136,14 @@ keep the bodies free of role names, token details and record existence. The 401 
 distinction also affects what an attacker can learn about whether a credential was valid
 (a generic 401 for every credential failure).
 
+**Accepted for Release 1 (owner, 2026-12-17; found by B-015): request validation runs before the role check.** Spring
+validates a request body before method security runs, so a signed-in employee whose role does not allow an operation gets
+400 with the field errors for an invalid body, and 403 only for a valid one (observed on `POST /api/owners`). This is an
+exception to the "role does not allow the operation" row of decision 6. Nothing is read or written, and a caller with no
+valid token still gets 401. What leaks is the validation rules, which the API description already shows to any signed-in
+employee. Changing it would mean checking roles before the body is read, for example by repeating the role rules at the URL
+level. The role-by-operation test therefore sends valid bodies.
+
 ## Assumptions to confirm
 
 - Measured 2026-12-15 (B-005, `RealHttpStatusTests`, over real HTTP): the 401 and 403 bodies the API now sends are
