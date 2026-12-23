@@ -25,15 +25,17 @@ The backend is complete for the first release. The UI, the AI agent and the AWS 
 ```sh
 git clone https://github.com/vinceo8691-prog/petclinic-ai-platform.git
 cd petclinic-ai-platform
-./mvnw spring-boot:run
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=h2,local"
 ```
 
 ### With Docker
 Build and run a local image (no image is currently published to a registry for this fork):
 ```sh
 ./mvnw compile jib:dockerBuild
-docker run -p 9966:9966 vinceo8691/spring-petclinic-rest
+docker run -e SPRING_PROFILES_ACTIVE=h2,local -p 9966:9966 vinceo8691/spring-petclinic-rest
 ```
+
+The `local` profile turns authentication off. Without it the application refuses to start unless a Cognito issuer and client id are configured, and with security on the API description and Swagger UI need a bearer token like every other request.
 
 You can then access petclinic here: [http://localhost:9966/petclinic/](http://localhost:9966/petclinic/)
 
@@ -92,8 +94,6 @@ API documentation (OAS 3.1) is accessible at: [http://localhost:9966/petclinic/v
 | **POST** | `/api/visits` | Add a new visit |
 | **PUT** | `/api/visits/{visitId}` | Update a visit |
 | **DELETE** | `/api/visits/{visitId}` | Delete a visit |
-| **Users** |  |  |
-| **POST** | `/api/users` | Create a new user |
 
 ## Database configuration
 
@@ -131,7 +131,7 @@ The repository layer itself is always Spring Data JPA — only the target databa
 ### **Accessing the H2 Console**
 1. **Run the application:**
    ```sh
-   mvn spring-boot:run
+   mvn spring-boot:run "-Dspring-boot.run.profiles=h2,local"
    ```
 2. **Open H2 Console in your browser:**
    - **URL**: http://localhost:9966/petclinic/h2-console
@@ -217,34 +217,26 @@ mvn clean install
 ```
 
 ## Security configuration
-In its default configuration, Petclinic doesn't have authentication and authorization enabled.
+Security is **on by default**: the application refuses to start unless it has the settings below. For local development, the `local` profile turns security off (`"-Dspring-boot.run.profiles=h2,local"`, or `h2,local` as the active profiles of your IDE run configuration). Keep a database profile next to it, and never use `local` in a deployed environment.
 
-### Basic Authentication
-In order to use the basic authentication functionality, turn in on from the `application.properties` file
+### Token authentication (Amazon Cognito)
+To run secured, set the following (in `application.properties`, or as environment variables), with your Cognito user pool issuer and the app client id of the React application (both are public values, not secrets):
 ```properties
 petclinic.security.enable=true
+petclinic.security.issuer-uri=https://cognito-idp.us-east-1.amazonaws.com/<pool id>
+petclinic.security.spa-client-id=<app client id>
 ```
-This will secure all APIs and in order to access them, basic authentication is required.
+This secures all APIs except `/actuator/health`. A request must carry a Cognito **access token** in the `Authorization: Bearer <token>` header. The API checks the token's signature against the pool's keys, its issuer, its expiry (30 seconds of clock skew allowed), that it is an access token (not an ID token), and that it was issued to the configured app client. There is no HTTP Basic login and no password of our own. With a blank issuer or client id, no token is accepted. A missing or invalid token answers `401` (with `WWW-Authenticate: Bearer`), and a valid token without the needed role answers `403`; both bodies are `application/problem+json` with a stable `title` and `code` ([ADR-0008](../docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md)).
+The token's Cognito groups map to roles: group `ADMIN` becomes `ROLE_ADMIN`, `OWNER_ADMIN` becomes `ROLE_OWNER_ADMIN`, `VET_ADMIN` becomes `ROLE_VET_ADMIN`. A missing, malformed or unknown group grants nothing.
+
+The AI agent has its own app client (`petclinic.security.agent-client-id`, optional). Its token carries no authority: every request is refused unless it also sends a grant handle in `X-Agent-Grant`, and then only operations on the server allowlist (empty in this release) are permitted. Grants cannot be created yet, so no handle is usable.
 Apart from authentication, APIs also require authorization. This is done via roles that a user can have.
 The existing roles are listed below with the corresponding permissions 
 
 * `OWNER_ADMIN` -> `OwnerController`, `PetController`, `PetTypeController` (`getAllPetTypes` and `getPetType`), `VisitController`
 * `VET_ADMIN`   -> `PetTypeController`, `SpecialityController`, `VetController`
-* `ADMIN`       -> `UserController`
 
-There is an existing user with the username `admin` and password `admin` that has access to all APIs.
- In order to add a new user, please make `POST /api/users` request with the following payload:
-
-```json
-{
-    "username": "secondAdmin",
-    "password": "password",
-    "enabled": true,
-    "roles": [
-    	{ "name" : "OWNER_ADMIN" }
-    ]
-}
-```
+`ADMIN` has no operation of its own: it holds every `OWNER_ADMIN` and `VET_ADMIN` operation through the role hierarchy ([ADR-0006](../docs/adr/0006-admin-role-hierarchy.md)). There is no endpoint to create users: accounts live in Cognito (ADR-0009). The tests sign their own tokens with a key that exists in the test sources only; they never contact Cognito. The demonstration users that older versions of this file described (`admin`/`admin`) no longer exist as a way in.
 
 ## Working with Petclinic in Eclipse/STS
 

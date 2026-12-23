@@ -230,7 +230,7 @@ Validation the new forms should mirror (the server stays authoritative):
 | Pet name | required, at most 30 characters; the form is stricter than the API: letters only, in up to three words separated by a space, hyphen or apostrophe |
 | Pet birth date | required, not in the future, not older than 50 years |
 | Visit description | required, 1 to 255 characters |
-| Visit date | optional (the backend defaults it to today) |
+| Visit date | required, pre-filled with today, a valid calendar date, not in the future (decision J; the API accepts any date or none) |
 | Vet first and last name | 1 to 30 letters, up to three words; the last name may end in "." |
 | Specialty and pet type name | 1 to 80 characters |
 | Username and password | 1 to 80 characters |
@@ -260,7 +260,7 @@ a screen.
    ids; the check belongs on the backend backlog.
 6. **Deleting a pet deletes its visits** (`CascadeType.ALL`), so the dialog states the visit count.
 7. `GET /vets` requires `VET_ADMIN`, so an owner-only user gets `403` on the Vets list when security
-   is on.
+   is on. This is intended (decision I): the vet directory is for `VET_ADMIN` and `ADMIN` only.
 
 ## Reusable pieces
 
@@ -273,8 +273,8 @@ exists.
 
 ## Security and authentication
 
-- The REST API has security **disabled by default** (`petclinic.security.enable=false`).
-  When enabled it uses HTTP Basic with roles `OWNER_ADMIN`, `VET_ADMIN` and `ADMIN`
+- The REST API has security **on by default**; the UI is developed against the `local` profile, where it is off.
+  When enabled it takes a Cognito access token (`Authorization: Bearer`), with roles `OWNER_ADMIN`, `VET_ADMIN` and `ADMIN`
   (`ADMIN` outranks the other two, [ADR-0006](../adr/0006-admin-role-hierarchy.md)).
   Owner/pet/visit endpoints require `OWNER_ADMIN`; vet/specialty writes require
   `VET_ADMIN`; pet types are readable by either.
@@ -292,7 +292,7 @@ exists.
   login exists, navigation shows every section and the API's `403` produces the existing "no
   access" state. A `403` is the normal "no access" state, not a bug.
 - **There is no Add user screen.** It was dropped (ADR-0009, 2026-10-29): employees are created and given
-  groups by an administrator in Cognito, so the browser never sends a new user's password to `POST /users`.
+  groups by an administrator in Cognito, so the browser never sends a new user's password anywhere (`POST /users` was removed on 2026-12-21).
 - **Reference-data deletes are the most destructive operations in the system** (backend behaviour 1
   above), so they need an explicit confirmation and, ideally, the backend guard.
 - AI writes to any of these endpoints still need human confirmation; the same write functions and

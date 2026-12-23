@@ -4,8 +4,8 @@ Date: 2026-10-11
 
 ## Status
 
-Proposed, until the two deferred items under "Assumptions to confirm" are addressed at implementation (owner decision
-2026-10-29). Amended 2026-10-26: the delegation is a grant, not an `act` token
+Accepted on 2026-12-15, when B-005 implemented decisions 1 to 5 and the rows of decision 6 that it owns. The rows for
+the agent ceiling were built and tested by B-018 (2026-12-16); only the grant cap (429, B-085) is still a proposal (see "Assumptions to confirm"). Amended 2026-10-26: the delegation is a grant, not an `act` token
 ([ADR-0007](0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9), so decisions 1, 2 and 5 and the verification list
 name grants, and decision 6 adds the status contract for token and grant failures.
 
@@ -136,15 +136,34 @@ keep the bodies free of role names, token details and record existence. The 401 
 distinction also affects what an attacker can learn about whether a credential was valid
 (a generic 401 for every credential failure).
 
+**Accepted for Release 1 (owner, 2026-12-17; found by B-015): request validation runs before the role check.** Spring
+validates a request body before method security runs, so a signed-in employee whose role does not allow an operation gets
+400 with the field errors for an invalid body, and 403 only for a valid one (observed on `POST /api/owners`). This is an
+exception to the "role does not allow the operation" row of decision 6. Nothing is read or written, and a caller with no
+valid token still gets 401. What leaks is the validation rules, which the API description already shows to any signed-in
+employee. Changing it would mean checking roles before the body is read, for example by repeating the role rules at the URL
+level. The role-by-operation test therefore sends valid bodies.
+
 ## Assumptions to confirm
 
-- The current 401 body is not a `ProblemDetail`; this has not been measured and must be
-  checked when this is implemented (to be revisited at implementation).
-- The status codes in decision 6 (in particular 429 for the grant cap and 503 with `Retry-After` for a grant store failure)
-  are confirmed at implementation, together with how the UI handles each.
+- Measured 2026-12-15 (B-005, `RealHttpStatusTests`, over real HTTP): the 401 and 403 bodies the API now sends are
+  `application/problem+json` with `type`, `title`, `status`, `detail`, `code`, `timestamp` and `schemaValidationErrors`, and 401
+  carries `WWW-Authenticate: Bearer` with no reason. The Spring resource server's default 401 body is not a `ProblemDetail`
+  (ADR-0009); it was replaced from the start, so the default was not separately measured.
+- The status codes in decision 6 that B-005 owns are confirmed (2026-12-15), over real HTTP as well as through `springSecurity()`:
+  a missing, malformed, expired, wrongly signed or wrongly issued token, an ID token and an unknown app client answer 401; a role
+  that lacks permission answers 403; a security exception thrown from a service answers 401 or 403, never 500. The rows for the
+  agent were confirmed by B-018 (2026-12-16) with test-inserted grants: 401 for every unusable handle, 403 for the machine token
+  alone and for anything outside the allowlist, 403 for an employee with a handle, and 503 with `Retry-After` when the grant store
+  cannot be read. The 429 for the grant cap stays a proposal until B-085 builds grant creation. How the UI handles each is decided
+  with B-006 and B-085.
 - Settled by the owner (2026-10-29): the stable `title` and the two stable codes ("your role lacks permission" and "not
   permitted via the assistant") are accepted as the approach; the exact strings are written in the first implementation pull
   request and then not changed.
+  Written in B-005 (2026-12-15) and now fixed: 401 has `title` "Unauthenticated" and `code` "AUTHENTICATION_REQUIRED"; 403 has
+  `title` "Forbidden" and `code` "ROLE_NOT_PERMITTED" (a role lacks permission). The second 403 code, for "not permitted via the
+  assistant", was written in B-018 (2026-12-16): `NOT_PERMITTED_VIA_ASSISTANT`. A grant that cannot be checked answers 503 with
+  `title` "Service Unavailable", `code` "TEMPORARILY_UNAVAILABLE" and `Retry-After`.
 - Settled by the owner (2026-10-29): the cosmetic difference for requests rejected by the servlet firewall (400, or 401
   where the error dispatch rewrites it) is accepted; a custom rejected-request handler is not built.
 - Settled (2026-10-29): there is no login endpoint of ours. Sign-in is Cognito's hosted login, so how login failures are

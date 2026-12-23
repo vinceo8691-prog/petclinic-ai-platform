@@ -57,7 +57,7 @@ Acceptance criteria for every release are in the [roadmap](docs/roadmap.md); wha
   server and messages shown next to the right field.
 - Rely on CI for every change: backend build and tests, UI lint, tests and build, and API smoke tests.
 
-**Not yet:** visit and vet screens; login (security is off by default); the AI agent (an empty
+**Not yet:** visit and vet screens; login screens (the API needs a Cognito token unless it runs with the `local` profile); the AI agent (an empty
 scaffold); any AWS deployment.
 
 ## Architecture
@@ -120,7 +120,7 @@ The AI design is written down before it is built, so each guarantee can be teste
 - Concurrent edits, audit records, token lifetimes and the gaps that remain are stated openly as
   production-readiness gates ([ADR-0007](docs/adr/0007-ai-agent-acts-on-behalf-of-the-employee.md)).
 
-Today security is **off by default** for local development and no login exists; the design is in the ADRs.
+The API is **secured by default**: it validates Cognito tokens, and only the `local` profile turns security off. No login screen exists yet; the design is in the ADRs.
 Employee login (Amazon Cognito) and the backend rule that confines agent requests to a default-deny allowlist arrive in Release 1 (`v0.1.0`);
 the delegation grant API and the agent itself follow in Release 2 (`v0.2.0`). Release 1 has no target date, and dates are set again after it ships; see the
 [roadmap](docs/roadmap.md).
@@ -138,7 +138,7 @@ Significant decisions are recorded as architecture decision records:
 | [0005](docs/adr/0005-split-clinicservice-into-per-aggregate-services.md) | Per-aggregate services | Accepted |
 | [0006](docs/adr/0006-admin-role-hierarchy.md) | An ADMIN role outranks the resource roles | Accepted |
 | [0007](docs/adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) | The agent acts on behalf of the employee and never writes | Accepted (amendment 9 accepted 2026-10-29) |
-| [0008](docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail | Proposed (amended) |
+| [0008](docs/adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail | Accepted 2026-12-15 (amended) |
 | [0009](docs/adr/0009-login-and-authentication-mechanism.md) | Employee login with Amazon Cognito; fail closed | Accepted |
 | [0010](docs/adr/0010-aws-deployment-architecture.md) | AWS hosting for Release 1 (Amplify Hosting, ECS Express Mode, RDS) | Proposed |
 | [0013](docs/adr/0013-provision-aws-with-cdk-typescript.md) | Provision AWS with AWS CDK in TypeScript | Superseded by 0016 |
@@ -163,7 +163,7 @@ Prerequisites: Java 25 and Node 24 (the versions CI uses).
 ```sh
 # Terminal 1: the REST API (http://localhost:9966/petclinic/)
 cd spring-petclinic-rest
-./mvnw spring-boot:run
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=h2,local"   # local: security off
 
 # Terminal 2: the UI (http://localhost:5173, proxies /petclinic to the API)
 cd petclinic-ui

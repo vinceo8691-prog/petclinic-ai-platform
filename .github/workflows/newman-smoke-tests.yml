@@ -37,7 +37,7 @@ jobs:
           cache-dependency-path: spring-petclinic-rest/pom.xml
 
       - name: Start PetClinic API
-        run: nohup ./mvnw -B spring-boot:run > api.log 2>&1 &
+        run: nohup ./mvnw -B spring-boot:run -Dspring-boot.run.profiles=h2,local > api.log 2>&1 &
 
       - name: Wait for API availability
         run: |

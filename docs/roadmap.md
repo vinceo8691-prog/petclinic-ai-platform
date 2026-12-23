@@ -124,10 +124,10 @@ Baseline (done) --> Release 1 --> Release 2 --> Release 3 --> Release 4 --> Rele
 ## The baseline (merged before Release 1, not tagged)
 
 Already built and counted toward Release 1 where the release plan asks for it:
-- `spring-petclinic-rest`: CRUD for owners, pets, pet types, specialties, vets, visits and user creation;
+- `spring-petclinic-rest`: CRUD for owners, pets, pet types, specialties, vets and visits;
   contract-first OpenAPI; paged owner list with case-insensitive search and sorting; `ProblemDetail` errors
-  (400, 403, 404, 409); Spring Security with method-level authorization and the three roles (HTTP Basic,
-  off by default); pet type counts.
+  (400, 403, 404, 409); Spring Security with method-level authorization and the three roles (Cognito token validation,
+  on unless the `local` profile is active; B-005, B-086); pet type counts.
 - `petclinic-ui`: app shell, Owners list (search, sort, paging), Add, Edit, Details and Delete owner, generated
   API types, server field messages in the owner forms, and the pet screens (Add, Edit and Delete pet, PC015, merged 2026-12-11).
 - CI on every pull request and on `main` (backend, UI, API smoke tests), Dependabot, protected `main`.
@@ -186,7 +186,7 @@ and does not expose secrets.
 2. **Authorization.** With security on, a request without a valid credential answers 401 and a request from
    the wrong role answers 403, both as `ProblemDetail` through one path
    ([ADR-0008](adr/0008-security-failures-answer-401-or-403-as-problemdetail.md)). A role-by-operation test
-   matrix covers owner, pet, vet, specialty, pet type, visit and user endpoints; the UI hides what the role
+   matrix covers owner, pet, vet, specialty, pet type and visit endpoints; the UI hides what the role
    cannot use, and a `403` is treated as the normal no-access state.
 3. **Owner and Pet screens.** An employee can find an owner, view their pets, add a pet, edit it, and add,
    edit and delete the owner, each with loading, error and empty states. Server validation messages show next
@@ -247,8 +247,8 @@ weeks 1 and 2.
    **fail-closed** requirement for deployed environments and the test-only token facility. It is paired with
    [ADR-0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9 (delegation by a backend-controlled grant,
    because Cognito offers no RFC 8693 token exchange; the owner chose this "Option 1b" on 2026-10-26), **accepted 2026-10-29**
-   too. ADR-0008's status contract stays Proposed until its status codes and 401-body assumptions are settled when
-   the 401/403 handlers are built in this release.
+   too. ADR-0008 was accepted on 2026-12-15 (B-005); the grant rows of its status contract were confirmed by B-018 on 2026-12-16;
+   only the 429 for the grant cap stays a proposal, until B-085 builds grant creation.
 4. **Deployment security**: network exposure, secrets, CI to AWS authentication, CORS, TLS (also in ADR-0010).
 
 ---
@@ -594,7 +594,7 @@ Numbers are assigned when each record is written, in order; the numbers shown ar
 | ADR | Subject | Needed before | Status |
 |---|---|---|---|
 | [0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) amendment 9 (was "amendment A") | Delegation by a backend-controlled grant instead of an `act` token (Option 1b, owner decision 2026-10-26); agent-origin requests limited to a default-deny allowlist (tightens decision 6); Cognito from the first deployed release; the machine credential; the rule that clinic records are never embedded (decision 7) | **Release 1** ceiling work (B-018), with ADR-0009 | Accepted 2026-10-29 (drafted 2026-10-26); the endpoint paths are confirmed at the start of Release 2 |
-| [0008](adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail, with the status contract for tokens and grants | Release 1 login work | Proposed; amended 2026-10-26; stays Proposed until its status codes and 401-body assumptions are settled, then accepted in Release 1 |
+| [0008](adr/0008-security-failures-answer-401-or-403-as-problemdetail.md) | Security failures answer 401 or 403 as ProblemDetail, with the status contract for tokens and grants | Release 1 login work | Accepted 2026-12-15 (B-005); amended 2026-10-26; the grant rows of the contract were confirmed by B-018 (2026-12-16); only the 429 for the grant cap stays a proposal, until B-085 |
 | [0009](adr/0009-login-and-authentication-mechanism.md) | Employee authentication with Cognito, hosted login and PKCE, tokens in memory, fail closed, CSRF versus XSS, the test-token facility | **Release 1, first: before any AWS deployment work** (B-004) | Accepted 2026-10-29 (drafted 2026-10-26 from the identity spike); two (!) items checked in implementation |
 | [0010](adr/0010-aws-deployment-architecture.md) | AWS hosting, database lifecycle, deployment security, API routing (section 13) | Release 1 infrastructure work (B-009), **after ADR-0009** | Proposed; spike in weeks 1 to 2 |
 | 0011 | Agent architecture: Spring AI, one bounded agent, tools, bounds, memory, proposal mechanism, guardrails strategy | Release 2 coding | To write |
@@ -621,7 +621,7 @@ Numbers are assigned when each record is written, in order; the numbers shown ar
 | Release 2 read tool | [ADR-0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) stage 1 asks for authorized read tools and a role-by-tool matrix | One owner lookup, with the conditions in Release 2 | **No amendment needed.** Checked below |
 | UI on CloudFront, API direct | ADR-0010's first draft put one CloudFront origin in front of both | UI only; API routing decided separately | ADR-0010 updated; the CORS allowlist changes with the UI origin; ADR-0009's CORS and CSRF note is unaffected |
 | Token issuer | ADR-0007 decision 1: first an issuer we run, later Cognito | Compare Cognito from the first deployed release | **Decided 2026-10-26:** Cognito from the first deployed release (ADR-0009 and ADR-0007 amendment 9, both accepted 2026-10-29). Cognito has no RFC 8693 exchange, so delegation is a grant |
-| Users and the Add user screen | `POST /users`, BCrypt `users` and `roles` tables, planned Add user screen (decision D) | With Cognito, users are administered in Cognito | Dropped from the deployed product (ADR-0009, decided 2026-10-29); removed with the login work in Release 1, keeping only what the `local` profile and tests need; screen 14 is dropped |
+| Users and the Add user screen | `POST /users`, BCrypt `users` and `roles` tables, planned Add user screen (decision D) | With Cognito, users are administered in Cognito | Dropped (ADR-0009, decided 2026-10-29). The endpoint, the tables, their seed rows and the code were removed on 2026-12-21, as the last step of the security work: nothing needed them once HTTP Basic was gone, so nothing was kept for the `local` profile or the tests; screen 14 is dropped |
 | Security default | `petclinic.security.enable` defaults to `false` (ADR-0009 "today") | Deployed environments must fail closed | New requirement in ADR-0009, ADR-0010 and Release 1 criterion 12; inverting the default is an owner decision |
 
 ### Checks of the Release 2 owner lookup tool against the existing ADRs

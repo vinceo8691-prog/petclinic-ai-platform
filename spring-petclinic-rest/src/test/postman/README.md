@@ -22,7 +22,7 @@ Ensure the following are available:
 ```sh
 # Run the application from its root directory
 cd /path/to/spring-petclinic-rest
-mvn spring-boot:run
+mvn spring-boot:run "-Dspring-boot.run.profiles=h2,local"
 ```
 
 _(Runs by default at http://localhost:9966)_

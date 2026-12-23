@@ -21,7 +21,7 @@ Ensure you have the following installed:
     ```sh
     # Navigate to the Spring PetClinic REST project directory and start the application
     cd /path/to/spring-petclinic-rest
-    mvn spring-boot:run
+    mvn spring-boot:run "-Dspring-boot.run.profiles=h2,local"
     ```
 
 _(Runs on http://localhost:9966 by default)_

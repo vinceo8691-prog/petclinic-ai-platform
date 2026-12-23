@@ -7,7 +7,7 @@ are proposed, not decided (the same status as in [screen-inventory.md](screen-in
 
 **Auth column:** the role required when `petclinic.security.enable=true`. `ADMIN` also
 satisfies `OWNER_ADMIN` and `VET_ADMIN` ([ADR-0006](../adr/0006-admin-role-hierarchy.md)).
-Security is off by default.
+Security is on by default; local development runs the API with the `local` profile, which turns it off.
 
 **Build column:** `Built` means the UI calls it today.
 
@@ -38,7 +38,7 @@ Security is off by default.
 | Delete vet ⚠️ | `DELETE /vets/{vetId}` | `deleteVet` | Delete action | VET_ADMIN | Not started |
 | Specialties | `GET`/`POST /specialties`, `PUT`/`DELETE /specialties/{id}` | `listSpecialties`, `addSpecialty`, `updateSpecialty`, `deleteSpecialty` | The whole catalog screen | VET_ADMIN | Not started |
 | Pet types | `GET`/`POST /pettypes`, `PUT`/`DELETE /pettypes/{id}` | `listPetTypes`, `addPetType`, `updatePetType`, `deletePetType` | The whole catalog screen (`GET` is also open to `OWNER_ADMIN`); `GET` returns `PetTypeWithCounts` for the delete confirmation (decision H, built in PC014) | VET_ADMIN | Not started |
-| Add user | `POST /users` | `addUser` | Create an account (dropped: users are administered in Cognito, ADR-0009) | ADMIN | Not planned |
+| Add user | (`POST /users`, removed 2026-12-21) | | Create an account (dropped: users are administered in Cognito, ADR-0009) | | Not planned |
 | Assistant panel | `petclinic-ai-agent` (none yet) | — | TBD | TBD | Preview only |
 
 ## Request details for built screens
@@ -94,8 +94,8 @@ Security is off by default.
 - **The owner-scoped pet and visit writes do not verify ownership** (they do not check that the pet
   belongs to the owner, or that it exists). The UI always sends consistent ids; the check belongs
   on the backend backlog.
-- ⚠️ `GET /vets` requires `VET_ADMIN`, so an `OWNER_ADMIN`-only user would get `403` on
-  the Vets list when security is on. Worth confirming whether that is intended.
+- `GET /vets` requires `VET_ADMIN`, so an `OWNER_ADMIN`-only user gets `403` on the Vets list when
+  security is on. Intended (decision I, 2026-12-15): the vet directory is for `VET_ADMIN` and `ADMIN` only.
 - ⚠️ Adding a pet loads pet types from the API, so the Add pet screen has two calls and
   must handle either failing independently.
 - **AI agent**: endpoints are unknown until `petclinic-ai-agent` is built. Writes it

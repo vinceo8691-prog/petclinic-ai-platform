@@ -129,13 +129,19 @@ Local development may run with security off, explicitly and documented. **Any de
 7. Tests: startup fails for each missing or invalid setting; an unauthenticated request to the deployed URL returns 401 in the
    post-deployment smoke test (ADR-0010); a CI check proves the deployed configuration cannot disable security.
 
+**Implemented (2026-12-16, B-086).** The default is inverted and only the `local` profile (`application-local.properties`)
+turns security off. One choice is stricter than the wording above (proposed during implementation and accepted by the
+owner on 2026-12-16): the startup guard (`SecurityStartupGuard`) applies whenever `local` is not active, not only under a `deployed`
+profile, so a deployment that forgets its profile is still protected. `local` together with `deployed` is refused.
+Readiness needs no separate check: a failed guard stops startup, and readiness deliberately does not call the key source.
+
 ### 5. Accounts
 
 Users and passwords live in Cognito. Employees are created, disabled and given groups by an administrator in Cognito (a
 console and CLI task in the runbook, with no Add user screen). `POST /users`, the BCrypt tables and the planned Add user
 screen (screen 14) are **dropped** from the deployed product (decided by the owner, 2026-10-29). The code is removed with the
-login work in Release 1; any part the explicit `local` profile's Basic path or the tests still need stays only for that, and
-is settled in that pull request. MFA is
+login work in Release 1. **Done 2026-12-21 (the last step of the security work):** the endpoint, the `users` and `roles` tables,
+their seed rows and the code are removed. Nothing needed them: HTTP Basic, including the `local` profile's, was already gone. MFA is
 available in Cognito and is deferred for the demonstration (the demo users are synthetic); enable it before any real
 employee uses the system.
 

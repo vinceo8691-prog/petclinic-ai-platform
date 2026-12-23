@@ -436,26 +436,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Create a user
-         * @description Creates a user.
-         */
-        post: operations["addUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -833,47 +813,6 @@ export interface components {
              * @example 4
              */
             readonly visitCount: number;
-        };
-        /**
-         * User
-         * @description An user.
-         */
-        User: {
-            /**
-             * username
-             * @description The username
-             * @example john.doe
-             */
-            username: string;
-            /**
-             * Password
-             * @description The password
-             * @example 1234abc
-             */
-            password?: string;
-            /**
-             * enabled
-             * @description Indicates if the user is enabled
-             * @example true
-             */
-            enabled?: boolean;
-            /**
-             * Roles
-             * @description The roles of an user
-             */
-            roles?: components["schemas"]["Role"][];
-        };
-        /**
-         * Role
-         * @description A role.
-         */
-        Role: {
-            /**
-             * name
-             * @description The role's name
-             * @example admin
-             */
-            name: string;
         };
     };
     responses: never;
@@ -2976,67 +2915,6 @@ export interface operations {
                 };
             };
             /** @description Vet not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProblemDetail"];
-                };
-            };
-            /** @description The change conflicts with existing data. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProblemDetail"];
-                };
-            };
-            /** @description Server error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProblemDetail"];
-                };
-            };
-        };
-    };
-    addUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description The user */
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["User"];
-            };
-        };
-        responses: {
-            /** @description User created successfully. */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["User"];
-                };
-            };
-            /** @description Bad request. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProblemDetail"];
-                };
-            };
-            /** @description User not found. */
             404: {
                 headers: {
                     [name: string]: unknown;

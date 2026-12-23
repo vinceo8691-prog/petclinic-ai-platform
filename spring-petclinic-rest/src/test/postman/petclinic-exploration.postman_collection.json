@@ -2,8 +2,18 @@
 	"info": {
 		"_postman_id": "3a7d9e1c-4b2f-4a6e-8c9d-1f2e3a4b5c6d",
 		"name": "Petclinic - API Exploration",
-		"description": "Manual exploration collection covering every endpoint defined in src/main/resources/openapi.yml, organized by resource. Unlike petclinic-nonregressiontests.postman_collection.json (the scripted CI/Newman regression suite), this collection is meant for ad-hoc, interactive use against a locally running instance (`mvn spring-boot:run`, default port 9966, context path /petclinic).\n\nUsage:\n1. Select the 'Petclinic Exploration Env' environment.\n2. Run requests top-to-bottom within a folder: 'Create' requests capture the returned id into an environment variable (ownerId, petId, visitId, petTypeId, vetId, specialtyId) which subsequent requests in that folder reuse.\n3. If petclinic.security.enable=true, add Basic Auth credentials at the collection or request level.",
+		"description": "Manual exploration collection covering every endpoint defined in src/main/resources/openapi.yml, organized by resource. Unlike petclinic-nonregressiontests.postman_collection.json (the scripted CI/Newman regression suite), this collection is meant for ad-hoc, interactive use against a locally running instance (`mvn spring-boot:run`, default port 9966, context path /petclinic).\n\nUsage:\n1. Select the 'Petclinic Exploration Env' environment.\n2. Run requests top-to-bottom within a folder: 'Create' requests capture the returned id into an environment variable (ownerId, petId, visitId, petTypeId, vetId, specialtyId) which subsequent requests in that folder reuse.\n3. If petclinic.security.enable=true, paste a Cognito access token (not an ID token) into the accessToken environment variable; the collection sends it as a Bearer token. Leave it empty when security is off.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{accessToken}}",
+				"type": "string"
+			}
+		]
 	},
 	"item": [
 		{
@@ -746,31 +756,6 @@
 							"raw": "{{baseUrl}}/api/specialties/{{specialtyId}}",
 							"host": [ "{{baseUrl}}" ],
 							"path": [ "api", "specialties", "{{specialtyId}}" ]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Users",
-			"item": [
-				{
-					"name": "Create User",
-					"request": {
-						"method": "POST",
-						"header": [
-							{ "key": "Content-Type", "value": "application/json" }
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"username\": \"john.doe\",\n  \"password\": \"1234abc\",\n  \"enabled\": true,\n  \"roles\": [\n    { \"name\": \"OWNER_ADMIN\" }\n  ]\n}",
-							"options": { "raw": { "language": "json" } }
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/users",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "api", "users" ]
 						}
 					},
 					"response": []

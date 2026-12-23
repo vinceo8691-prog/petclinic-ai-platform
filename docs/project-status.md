@@ -100,7 +100,7 @@ PC009 (PR #17, docs only) delivered:
   (3); audit information versus verified evidence (4); security failures as 401 or 403 (5);
   two independent triggers for server-side approval records (6); the UI performs the token
   exchange so the agent never holds a write-capable token (8).
-- **ADR-0008** (Proposed): security failures answer 401 or 403 as `ProblemDetail`, through one
+- **ADR-0008** (Accepted 2026-12-15, built in B-005): security failures answer 401 or 403 as `ProblemDetail`, through one
   path. The 500 defect itself was fixed on 2026-10-05.
 - **ADR-0009** (a placeholder then; rewritten and **accepted 2026-10-29**): the login and
   authentication mechanism.
@@ -119,7 +119,7 @@ In the order we agreed, one branch at a time, each merged and approved before th
    specs to 201 (PR #19): merged.
 4. **Planned flow for the rest of the project ⚠️ (proposed 2026-10-11):**
    1. List the screens needed to cover the API use cases. Done 2026-10-13: see
-      [ui/screen-inventory.md](ui/screen-inventory.md) (14 screens, build order and decisions A to H).
+      [ui/screen-inventory.md](ui/screen-inventory.md) (14 screens, build order and decisions A to J; I and J, the Vets list access and the visit date rule, were decided 2026-12-15).
    2. Build the screens one at a time. Write-error handling (decision F) is done (PC012 backend,
       PC013 UI), the pet type counts (decision H) are merged (PC014), and Add, Edit and Delete pet are
       merged (PC015). Next: Add and Edit visit and Delete visit, then the Vets list, the catalogs and
@@ -137,11 +137,11 @@ In the order we agreed, one branch at a time, each merged and approved before th
 
 ## Blockers and risks
 
-- **Login is designed but not built.** Security is off by default and the UI sends no credentials.
+- **Login is built on the backend, not in the UI.** The API validates Cognito tokens and fails closed (B-005, B-086), but the UI has no login screens yet (B-006) and sends no credentials.
   This blocks any non-local deployment. The design is [ADR-0009](adr/0009-login-and-authentication-mechanism.md)
   (Cognito hosted login, PKCE, a 15-minute access token held in memory, no refresh token, fail closed in every
-  deployed environment), built in Release 1. ADR-0008 (the 401/403 contract) stays Proposed until its status codes
-  and two unmeasured 401-body assumptions are settled at implementation.
+  deployed environment), built in Release 1. ADR-0008 (the 401/403 contract) was accepted on 2026-12-15 when B-005 built it; its grant rows were confirmed by B-018 on 2026-12-16, and only the 429 for the grant cap
+  stays a proposal until B-085 builds grant creation.
 - **Not production-ready, by design (ADR-0007 gates).** Four things must exist before the
   system is called production-ready: token-based authentication with delegation (no raw
   credentials through the agent), optimistic concurrency (`@Version`, `ETag` / `If-Match`) on every
@@ -214,7 +214,7 @@ In the order we agreed, one branch at a time, each merged and approved before th
   triggers. These are designs for the agent and security milestones, not implemented now.
 - ADR-0009 (Accepted 2026-10-29): employees sign in with Amazon Cognito (hosted login, PKCE); the backend
   validates the tokens and fails closed in every deployed environment; no Add user screen.
-- ADR-0008 (Proposed, PC009; amended 2026-10-26): security failures answer 401 or 403 as `ProblemDetail` through one
+- ADR-0008 (Accepted 2026-12-15, built in B-005; PC009, amended 2026-10-26): security failures answer 401 or 403 as `ProblemDetail` through one
   path. The 500-for-denied-`@PreAuthorize` bug itself was already fixed on 2026-10-05.
 - Never put credentials in `VITE_*` variables; owner data is held in memory only; only the
   assistant's open/closed preference is stored in `localStorage`.
