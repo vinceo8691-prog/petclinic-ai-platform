@@ -32,8 +32,10 @@ cd petclinic-ai-platform
 Build and run a local image (no image is currently published to a registry for this fork):
 ```sh
 ./mvnw compile jib:dockerBuild
-docker run -p 9966:9966 vinceo8691/spring-petclinic-rest
+docker run -e SPRING_PROFILES_ACTIVE=h2,local -p 9966:9966 vinceo8691/spring-petclinic-rest
 ```
+
+The `local` profile turns authentication off. Without it the application refuses to start unless a Cognito issuer and client id are configured, and with security on the API description and Swagger UI need a bearer token like every other request.
 
 You can then access petclinic here: [http://localhost:9966/petclinic/](http://localhost:9966/petclinic/)
 

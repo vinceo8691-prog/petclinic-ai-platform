@@ -137,7 +137,7 @@ In the order we agreed, one branch at a time, each merged and approved before th
 
 ## Blockers and risks
 
-- **Login is designed but not built.** Security is off by default and the UI sends no credentials.
+- **Login is built on the backend, not in the UI.** The API validates Cognito tokens and fails closed (B-005, B-086), but the UI has no login screens yet (B-006) and sends no credentials.
   This blocks any non-local deployment. The design is [ADR-0009](adr/0009-login-and-authentication-mechanism.md)
   (Cognito hosted login, PKCE, a 15-minute access token held in memory, no refresh token, fail closed in every
   deployed environment), built in Release 1. ADR-0008 (the 401/403 contract) was accepted on 2026-12-15 when B-005 built it; its grant rows were confirmed by B-018 on 2026-12-16, and only the 429 for the grant cap
