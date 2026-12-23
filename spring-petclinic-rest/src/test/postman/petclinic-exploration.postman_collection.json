@@ -763,31 +763,6 @@
 			]
 		},
 		{
-			"name": "Users",
-			"item": [
-				{
-					"name": "Create User",
-					"request": {
-						"method": "POST",
-						"header": [
-							{ "key": "Content-Type", "value": "application/json" }
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"username\": \"john.doe\",\n  \"password\": \"1234abc\",\n  \"enabled\": true,\n  \"roles\": [\n    { \"name\": \"OWNER_ADMIN\" }\n  ]\n}",
-							"options": { "raw": { "language": "json" } }
-						},
-						"url": {
-							"raw": "{{baseUrl}}/api/users",
-							"host": [ "{{baseUrl}}" ],
-							"path": [ "api", "users" ]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
 			"name": "Misc",
 			"item": [
 				{

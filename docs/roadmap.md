@@ -124,7 +124,7 @@ Baseline (done) --> Release 1 --> Release 2 --> Release 3 --> Release 4 --> Rele
 ## The baseline (merged before Release 1, not tagged)
 
 Already built and counted toward Release 1 where the release plan asks for it:
-- `spring-petclinic-rest`: CRUD for owners, pets, pet types, specialties, vets, visits and user creation;
+- `spring-petclinic-rest`: CRUD for owners, pets, pet types, specialties, vets and visits;
   contract-first OpenAPI; paged owner list with case-insensitive search and sorting; `ProblemDetail` errors
   (400, 403, 404, 409); Spring Security with method-level authorization and the three roles (HTTP Basic,
   off by default); pet type counts.
@@ -186,7 +186,7 @@ and does not expose secrets.
 2. **Authorization.** With security on, a request without a valid credential answers 401 and a request from
    the wrong role answers 403, both as `ProblemDetail` through one path
    ([ADR-0008](adr/0008-security-failures-answer-401-or-403-as-problemdetail.md)). A role-by-operation test
-   matrix covers owner, pet, vet, specialty, pet type, visit and user endpoints; the UI hides what the role
+   matrix covers owner, pet, vet, specialty, pet type and visit endpoints; the UI hides what the role
    cannot use, and a `403` is treated as the normal no-access state.
 3. **Owner and Pet screens.** An employee can find an owner, view their pets, add a pet, edit it, and add,
    edit and delete the owner, each with loading, error and empty states. Server validation messages show next
@@ -621,7 +621,7 @@ Numbers are assigned when each record is written, in order; the numbers shown ar
 | Release 2 read tool | [ADR-0007](adr/0007-ai-agent-acts-on-behalf-of-the-employee.md) stage 1 asks for authorized read tools and a role-by-tool matrix | One owner lookup, with the conditions in Release 2 | **No amendment needed.** Checked below |
 | UI on CloudFront, API direct | ADR-0010's first draft put one CloudFront origin in front of both | UI only; API routing decided separately | ADR-0010 updated; the CORS allowlist changes with the UI origin; ADR-0009's CORS and CSRF note is unaffected |
 | Token issuer | ADR-0007 decision 1: first an issuer we run, later Cognito | Compare Cognito from the first deployed release | **Decided 2026-10-26:** Cognito from the first deployed release (ADR-0009 and ADR-0007 amendment 9, both accepted 2026-10-29). Cognito has no RFC 8693 exchange, so delegation is a grant |
-| Users and the Add user screen | `POST /users`, BCrypt `users` and `roles` tables, planned Add user screen (decision D) | With Cognito, users are administered in Cognito | Dropped from the deployed product (ADR-0009, decided 2026-10-29); removed with the login work in Release 1, keeping only what the `local` profile and tests need; screen 14 is dropped |
+| Users and the Add user screen | `POST /users`, BCrypt `users` and `roles` tables, planned Add user screen (decision D) | With Cognito, users are administered in Cognito | Dropped (ADR-0009, decided 2026-10-29). The endpoint, the tables, their seed rows and the code were removed on 2026-12-21, as the last step of the security work: nothing needed them once HTTP Basic was gone, so nothing was kept for the `local` profile or the tests; screen 14 is dropped |
 | Security default | `petclinic.security.enable` defaults to `false` (ADR-0009 "today") | Deployed environments must fail closed | New requirement in ADR-0009, ADR-0010 and Release 1 criterion 12; inverting the default is an owner decision |
 
 ### Checks of the Release 2 owner lookup tool against the existing ADRs

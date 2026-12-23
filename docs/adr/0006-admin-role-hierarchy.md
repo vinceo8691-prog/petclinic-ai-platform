@@ -32,6 +32,11 @@ mismatch that's a real source of access-control mistakes (either
 under-provisioning someone who should have broad access, or over-granting
 `OWNER_ADMIN`+`VET_ADMIN` "just in case" to compensate).
 
+**Update (2026-12-21):** `UserRestControllerV1.addUser` was removed with `POST /users` and the BCrypt tables (ADR-0009, the
+last step of the security work). `ADMIN` is now checked in no `@PreAuthorize` annotation. It has no operation of its own and
+holds exactly what it inherits: every `OWNER_ADMIN` and `VET_ADMIN` operation. The decision below stands, and
+`RoleHierarchyTests` and the role-by-operation matrix (B-015) still cover it.
+
 ## Decision
 
 Declare a `RoleHierarchy` bean in `BasicAuthenticationConfig` (where

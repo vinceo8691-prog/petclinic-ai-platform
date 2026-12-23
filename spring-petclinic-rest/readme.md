@@ -92,8 +92,6 @@ API documentation (OAS 3.1) is accessible at: [http://localhost:9966/petclinic/v
 | **POST** | `/api/visits` | Add a new visit |
 | **PUT** | `/api/visits/{visitId}` | Update a visit |
 | **DELETE** | `/api/visits/{visitId}` | Delete a visit |
-| **Users** |  |  |
-| **POST** | `/api/users` | Create a new user |
 
 ## Database configuration
 
@@ -235,10 +233,8 @@ The existing roles are listed below with the corresponding permissions
 
 * `OWNER_ADMIN` -> `OwnerController`, `PetController`, `PetTypeController` (`getAllPetTypes` and `getPetType`), `VisitController`
 * `VET_ADMIN`   -> `PetTypeController`, `SpecialityController`, `VetController`
-* `ADMIN`       -> `UserController`
 
-`ADMIN` also includes `OWNER_ADMIN` and `VET_ADMIN` ([ADR-0006](../docs/adr/0006-admin-role-hierarchy.md)). The tests sign their own tokens with a key that exists in the test sources only; they never contact Cognito. The demonstration users that older versions of this file described (`admin`/`admin`) no longer exist as a way in.
-`POST /api/users` and the `users` and `roles` tables still exist for now, but they no longer grant any access: a user added there cannot sign in. They are removed as the last step of the security work (ADR-0009).
+`ADMIN` has no operation of its own: it holds every `OWNER_ADMIN` and `VET_ADMIN` operation through the role hierarchy ([ADR-0006](../docs/adr/0006-admin-role-hierarchy.md)). There is no endpoint to create users: accounts live in Cognito (ADR-0009). The tests sign their own tokens with a key that exists in the test sources only; they never contact Cognito. The demonstration users that older versions of this file described (`admin`/`admin`) no longer exist as a way in.
 
 ## Working with Petclinic in Eclipse/STS
 

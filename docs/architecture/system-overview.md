@@ -69,7 +69,7 @@ raw JPQL.
 ### API surface
 
 - **v1** (`rest/controller/v1`): full CRUD for owners, pets, pet types,
-  specialties, vets, visits, and user creation. Response/request DTOs and the
+  specialties, vets, and visits. Response/request DTOs and the
   controller interfaces (`OwnersApi`, `PetsApi`, etc.) are generated from
   `src/main/resources/openapi.yml` via the OpenAPI Generator Maven plugin —
   controllers implement the generated interfaces rather than defining

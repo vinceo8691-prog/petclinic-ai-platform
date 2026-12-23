@@ -2,7 +2,6 @@ package org.springframework.samples.petclinic.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.springframework.samples.petclinic.security.RoleOperationMatrixTests.Access.ADMINISTRATOR;
 import static org.springframework.samples.petclinic.security.RoleOperationMatrixTests.Access.ANY_EMPLOYEE;
 import static org.springframework.samples.petclinic.security.RoleOperationMatrixTests.Access.OWNER_OR_VET_STAFF;
 import static org.springframework.samples.petclinic.security.RoleOperationMatrixTests.Access.OWNER_STAFF;
@@ -34,7 +33,6 @@ import org.springframework.samples.petclinic.service.OwnerService;
 import org.springframework.samples.petclinic.service.PetService;
 import org.springframework.samples.petclinic.service.PetTypeService;
 import org.springframework.samples.petclinic.service.SpecialtyService;
-import org.springframework.samples.petclinic.service.UserService;
 import org.springframework.samples.petclinic.service.VetService;
 import org.springframework.samples.petclinic.service.VisitService;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -70,7 +68,6 @@ class RoleOperationMatrixTests {
 
     /** Which callers may perform an operation. */
     enum Access {
-        ADMINISTRATOR(EnumSet.of(ADMIN)),
         OWNER_STAFF(EnumSet.of(OWNER_ADMIN, ADMIN)),
         VET_STAFF(EnumSet.of(VET_ADMIN, ADMIN)),
         OWNER_OR_VET_STAFF(EnumSet.of(OWNER_ADMIN, VET_ADMIN, ADMIN)),
@@ -114,8 +111,6 @@ class RoleOperationMatrixTests {
         {"name":"cat"}""";
     private static final String PET_TYPE = """
         {"id":1,"name":"cat"}""";
-    private static final String USER = """
-        {"username":"john.doe","password":"test-only","enabled":true,"roles":[{"name":"OWNER_ADMIN"}]}""";
 
     /** "ANY" marks a mapping that accepts every HTTP method; it is called with GET. */
     private static final List<Operation> MATRIX = List.of(
@@ -160,8 +155,6 @@ class RoleOperationMatrixTests {
         row("POST", "/api/pettypes", VET_STAFF, PET_TYPE_FIELDS),
         row("PUT", "/api/pettypes/{petTypeId}", VET_STAFF, PET_TYPE),
         row("DELETE", "/api/pettypes/{petTypeId}", VET_STAFF),
-        // users
-        row("POST", "/api/users", ADMINISTRATOR, USER),
         // no business data
         row("GET", "/api/oops", ANY_EMPLOYEE),
         row("ANY", "/", ANY_EMPLOYEE),
@@ -201,8 +194,6 @@ class RoleOperationMatrixTests {
     @MockitoBean
     private SpecialtyService specialtyService;
     @MockitoBean
-    private UserService userService;
-    @MockitoBean
     private VetService vetService;
     @MockitoBean
     private VisitService visitService;
@@ -235,7 +226,7 @@ class RoleOperationMatrixTests {
             assertThat(refused.statusCode()).as("%s is refused", caller).isEqualTo(403);
             assertThat(refused.body()).contains("\"code\":\"ROLE_NOT_PERMITTED\"");
         }
-        verifyNoInteractions(ownerService, petService, petTypeService, specialtyService, userService, vetService,
+        verifyNoInteractions(ownerService, petService, petTypeService, specialtyService, vetService,
             visitService);
 
         for (Caller caller : operation.access().allowed) {

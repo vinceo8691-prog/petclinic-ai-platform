@@ -292,7 +292,7 @@ exists.
   login exists, navigation shows every section and the API's `403` produces the existing "no
   access" state. A `403` is the normal "no access" state, not a bug.
 - **There is no Add user screen.** It was dropped (ADR-0009, 2026-10-29): employees are created and given
-  groups by an administrator in Cognito, so the browser never sends a new user's password to `POST /users`.
+  groups by an administrator in Cognito, so the browser never sends a new user's password anywhere (`POST /users` was removed on 2026-12-21).
 - **Reference-data deletes are the most destructive operations in the system** (backend behaviour 1
   above), so they need an explicit confirmation and, ideally, the backend guard.
 - AI writes to any of these endpoints still need human confirmation; the same write functions and
