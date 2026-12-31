@@ -20,6 +20,11 @@ terraform output                                 # the values the UI and the bac
 terraform destroy                                # removes the pool and its users
 ```
 
+The user script is safe to run again: a confirmed user is left alone and keeps its saved password. A user left half-made by an
+earlier failure gets a new password, appended as a new line (the last line for a user is the current one). On Linux and macOS
+the script is executable; on Windows run it with `bash scripts/create-test-users.sh ...`. The `chmod` and `umask` protection of
+the credentials folder has no effect in Git Bash on Windows, so there the file is only as private as your home folder.
+
 Needs AWS credentials for us-east-1 with permission to manage Cognito user pools.
 
 ## What each side takes from the outputs
