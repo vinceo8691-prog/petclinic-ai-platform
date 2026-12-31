@@ -54,8 +54,8 @@ stays on the branch and is not merged into `main`.
 | Agent app client | `<spike-agent-client-id>` ("petclinic-agent", Session 2) | Confidential (has a secret, kept outside the repository); client-credentials grant only; scope `petclinic-api/agent.read`; no callback URLs, no login flows; access token 5 minutes |
 
 An existing user pool in the account (`<unrelated-existing-pool-id>`, "User pool") was not touched. Cost so far: 0 USD (Essentials
-free tier). Teardown: `spikes/identity/infra/teardown.py` deletes only a pool tagged `purpose=identity-spike`; it has
-**not** been run, and will wait for your word at the end of the spike.
+free tier). Teardown: `spikes/identity/infra/teardown.py` deletes only a pool tagged `purpose=identity-spike`.
+**Torn down on 2026-12-30 (owner approved)**, by hand with the AWS CLI (the login domain, then the pool), after the Terraform development pool ([infrastructure/dev-identity](../../infrastructure/dev-identity/README.md)) was confirmed to work. The unrelated existing pool was not touched. The resource table below is the record of what existed.
 
 ## Session 1: what was built
 
@@ -327,7 +327,7 @@ Every row is a test that passes; "over HTTP" means it is also checked against a 
 | A dedicated read-only owner lookup returning minimal data | Met: id, name, pets' name and type; no address, telephone or visit text; ambiguity never guessed |
 | Deployed authentication fails closed | Met: startup guard, safe default, unreachable key source refused, store outage refused |
 | No Keycloak, Spring Authorization Server or KMS/JWKS issuer | Respected |
-| Disposable infrastructure, separate from production code | Respected; teardown pending your word |
+| Disposable infrastructure, separate from production code | Respected; teardown done 2026-12-30 |
 
 **Conclusion: Option 1b is feasible and met every security requirement. It was not too complex: the security-critical core
 is about 200 lines. Option 2a is not needed.**
